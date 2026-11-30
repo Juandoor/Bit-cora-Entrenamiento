@@ -2693,6 +2693,187 @@ button.danger{ color:#F0A296 !important; }
     .stat-wide{ min-width:0; max-width:100%; box-sizing:border-box; padding:8px 10px; gap:8px; }
     .ex-stats-extra{ padding-left:10px; padding-right:10px; }
   }
+
+/* V-5: guía animada de reordenar pestañas y tutorial inicial */
+html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
+.tut-root{ position:fixed; inset:0; z-index:10050; font-family:var(--font-body); }
+.tut-block{ position:fixed; inset:0; background:transparent; }
+.tut-spot{ position:fixed; border-radius:12px; pointer-events:none; box-shadow:0 0 0 9999px rgba(4,8,6,.74), 0 0 0 2px var(--teal,#2DD4BF), 0 0 18px 2px rgba(45,212,191,.55); transition:left .28s ease, top .28s ease, width .28s ease, height .28s ease; }
+.tut-bubble{ position:fixed; box-sizing:border-box; padding:14px 14px 12px; border-radius:16px; color:var(--text); background:linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03)), rgba(14,22,18,.97); border:1px solid rgba(255,255,255,.18); box-shadow:0 18px 48px rgba(0,0,0,.65); transition:left .28s ease, top .28s ease; max-height:calc(100vh - 16px); overflow:auto; }
+.tut-arrow{ position:absolute; top:-7px; width:12px; height:12px; margin-left:-6px; transform:rotate(45deg); background:rgba(26,36,31,1); border-left:1px solid rgba(255,255,255,.18); border-top:1px solid rgba(255,255,255,.18); }
+.tut-bubble.above .tut-arrow{ top:auto; bottom:-7px; transform:rotate(225deg); }
+.tut-count{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--teal,#2DD4BF); margin-bottom:4px; }
+.tut-bubble h4{ margin:0 0 6px; font-size:16px; font-weight:800; }
+.tut-bubble p{ margin:0 0 8px; font-size:13px; line-height:1.5; color:var(--text-soft); }
+.tut-dots{ display:flex; gap:5px; justify-content:center; margin:8px 0 10px; }
+.tut-dots span{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.22); }
+.tut-dots span.on{ background:var(--teal,#2DD4BF); width:16px; border-radius:4px; }
+.tut-actions{ display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap; }
+.tut-sp{ flex:1; }
+.tut-btn{ border:0; border-radius:10px; padding:8px 14px; font-size:12.5px; font-weight:800; cursor:pointer; color:#07130F; background:var(--teal,#2DD4BF); }
+.tut-btn.ghost{ background:transparent; color:var(--text-soft); font-weight:700; }
+.tut-btn.ghost:hover{ color:var(--text); background:rgba(255,255,255,.08); }
+.tut-actions .tut-btn:only-child{ margin-left:auto; }
+/* demo animada (barra de demostración dentro del globo): 9 s en bucle */
+.tg-demo{ position:relative; margin:8px 0 6px; padding:10px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid var(--line-soft); overflow:hidden; animation:tgFade 9s infinite; }
+.tg-rows{ display:flex; flex-direction:column; gap:4px; }
+.tg-row{ height:24px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 8px; border-radius:7px; background:var(--surface-3); border:1px solid var(--line-soft); font-size:11px; }
+.tg-grip{ color:var(--text-dim); letter-spacing:-2px; font-size:12px; }
+.tg-name{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tg-row.mv{ position:relative; z-index:2; animation:tgRowMv 9s infinite ease-in-out; }
+.tg-row.sh{ animation:tgRowSh 9s infinite ease-in-out; }
+.tg-barlbl{ margin:10px 0 3px; font-size:9.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); }
+.tg-bar{ display:flex; gap:4px; padding:4px; border-radius:9px; background:var(--surface-2); border:1px dashed var(--line); }
+.tg-chip{ flex:0 0 50px; width:50px; height:22px; box-sizing:border-box; display:grid; place-items:center; border-radius:6px; font-size:9.5px; font-weight:700; color:var(--text-soft); background:var(--surface-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tg-chip.mv{ animation:tgChipMv 9s infinite ease-in-out; position:relative; z-index:2; }
+.tg-chip.sh{ animation:tgChipSh 9s infinite ease-in-out; }
+.tg-cursor{ position:absolute; left:0; top:0; z-index:5; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); animation:tgCursor 9s infinite ease-in-out; }
+.tg-caps{ display:flex; flex-direction:column; gap:3px; margin-bottom:4px; }
+.tg-cap{ font-size:11.5px; line-height:1.4; color:var(--text); opacity:.4; }
+.tg-cap.c1{ animation:tgC1 9s infinite; } .tg-cap.c2{ animation:tgC2 9s infinite; } .tg-cap.c3{ animation:tgC3 9s infinite; }
+@keyframes tgFade{ 0%,92%{ opacity:1; } 95%,98%{ opacity:0; } 100%{ opacity:1; } }
+@keyframes tgRowMv{
+  0%,13%{ transform:translateY(0) scale(1); background:var(--surface-3); box-shadow:none; }
+  16%{ transform:translateY(0) scale(1.04); background:rgba(45,212,191,.28); box-shadow:0 4px 12px rgba(0,0,0,.45); }
+  40%{ transform:translateY(-56px) scale(1.04); background:rgba(45,212,191,.28); box-shadow:0 4px 12px rgba(0,0,0,.45); }
+  44%,95%{ transform:translateY(-56px) scale(1); background:rgba(45,212,191,.16); box-shadow:none; }
+  98%,100%{ transform:translateY(0) scale(1); background:var(--surface-3); box-shadow:none; } }
+@keyframes tgRowSh{ 0%,28%{ transform:translateY(0); } 40%,95%{ transform:translateY(28px); } 98%,100%{ transform:translateY(0); } }
+@keyframes tgChipMv{ 0%,44%{ transform:translateX(0); background:var(--surface-3); } 52%,95%{ transform:translateX(-108px); background:var(--teal,#2DD4BF); color:#07130F; box-shadow:0 0 10px rgba(45,212,191,.6); } 98%,100%{ transform:translateX(0); background:var(--surface-3); box-shadow:none; } }
+@keyframes tgChipSh{ 0%,44%{ transform:translateX(0); } 52%,95%{ transform:translateX(54px); } 98%,100%{ transform:translateX(0); } }
+@keyframes tgCursor{
+  0%,6%{ transform:translate(230px,150px); }
+  14%{ transform:translate(24px,106px) scale(1); }
+  16%{ transform:translate(24px,106px) scale(.8); }
+  40%{ transform:translate(24px,50px) scale(.8); }
+  43%{ transform:translate(24px,50px) scale(1); }
+  58%,95%{ transform:translate(96px,172px) scale(1); }
+  98%,100%{ transform:translate(230px,150px); } }
+@keyframes tgC1{ 0%,13%{ opacity:1; } 15%,97%{ opacity:.4; } 100%{ opacity:1; } }
+@keyframes tgC2{ 0%,13%{ opacity:.4; } 15%,41%{ opacity:1; } 43%,100%{ opacity:.4; } }
+@keyframes tgC3{ 0%,41%{ opacity:.4; } 44%,94%{ opacity:1; } 97%,100%{ opacity:.4; } }
+@media (prefers-reduced-motion: reduce){ .tg-demo, .tg-row, .tg-chip, .tg-cursor, .tg-cap{ animation:none !important; } .tg-cap{ opacity:1; } }
+@media print{ .tut-root{ display:none !important; } }
+
+/* V-6: rutinas Activo / Inactivo */
+.tab-btn[hidden]{ display:none !important; }
+.rut-card.rut-off{ opacity:.72; }
+.rut-card.rut-off .rut-card-name{ color:var(--text-soft); }
+.rut-estado{ display:inline-block; font-size:10.5px; font-weight:700; border-radius:20px; padding:1px 8px; margin-left:4px; vertical-align:1px; letter-spacing:.02em; }
+.rut-estado.on{ color:#4ADE80; background:rgba(74,222,128,.14); border:1px solid rgba(74,222,128,.45); }
+.rut-estado.off{ color:#9AA3A0; background:rgba(154,163,160,.14); border:1px solid rgba(154,163,160,.4); }
+.rut-card-name .rut-switch{ position:relative; display:inline-block; width:34px; height:20px; padding:0; margin-left:6px; vertical-align:-5px; border-radius:20px; border:1px solid var(--line-soft); background:#555C59; cursor:pointer; transition:background .2s; }
+.rut-card-name .rut-switch::after{ content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .2s; }
+.rut-card-name .rut-switch.on{ background:#22C55E; border-color:#22C55E; }
+.rut-card-name .rut-switch.on::after{ transform:translateX(14px); }
+.rut-filter{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+.rut-filter .rut-fchip{ background:var(--surface-3); color:var(--text-soft); border:1px solid var(--line-soft); border-radius:20px; padding:5px 12px; font-size:12.5px; cursor:pointer; font-family:inherit; }
+.rut-filter .rut-fchip span{ opacity:.7; margin-left:3px; font-variant-numeric:tabular-nums; }
+.rut-filter .rut-fchip.on{ color:var(--text); border-color:var(--teal,#2DD4BF); background:rgba(45,212,191,.14); }
+.rut-empty{ color:var(--text-dim); font-size:13px; padding:12px; text-align:center; border:1px dashed var(--line-soft); border-radius:10px; }
+
+/* V-7: eliminar registros (modo selección + papelera) */
+.reg-toolbar{ gap:8px; }
+.reg-gear.reg-trash.on{ color:#FCA5A5; background:rgba(239,68,68,.18); border-color:rgba(239,68,68,.5); }
+.reg-papelera-btn{ margin-left:auto; background:var(--surface-3); color:var(--text-soft); border:1px solid var(--line-soft); border-radius:20px; padding:4px 12px; font-size:12.5px; cursor:pointer; font-family:inherit; }
+.reg-papelera-btn:hover{ color:var(--text); }
+.reg-papelera-btn span{ margin-left:3px; opacity:.75; font-variant-numeric:tabular-nums; }
+.reg-selbar{ position:sticky; top:0; z-index:6; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 12px; padding:9px 12px; border-radius:12px; background:var(--surface-2); border:1px solid rgba(239,68,68,.45); box-shadow:0 6px 16px rgba(0,0,0,.35); }
+.reg-selall{ display:inline-flex; align-items:center; gap:7px; font-size:13px; cursor:pointer; }
+.reg-selcount{ font-size:12.5px; color:var(--text-soft); font-variant-numeric:tabular-nums; }
+.reg-selbar .reg-sp{ flex:1; }
+.reg-selbar button{ border-radius:9px; padding:7px 13px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; border:1px solid var(--line-soft); background:var(--surface-3); color:var(--text); }
+.reg-selbar .reg-seldel{ background:#DC2626; border-color:#DC2626; color:#fff; }
+.reg-selbar .reg-seldel:disabled{ opacity:.4; cursor:default; }
+.log-entry.sel{ position:relative; cursor:pointer; user-select:none; }
+.log-entry.sel.picked{ outline:2px solid #EF4444; background:rgba(239,68,68,.07); }
+.log-selbox{ position:absolute; top:12px; right:12px; z-index:2; width:22px; height:22px; border-radius:7px; border:2px solid var(--text-dim); display:grid; place-items:center; font-size:14px; font-weight:800; color:#fff; background:rgba(0,0,0,.25); }
+.log-entry.sel.picked .log-selbox{ background:#EF4444; border-color:#EF4444; }
+.reg-pap-list{ display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow:auto; margin-bottom:12px; }
+.reg-pap-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--surface-3); border:1px solid var(--line-soft); border-radius:10px; padding:9px 11px; }
+.reg-pap-main{ flex:1; min-width:150px; font-size:13.5px; }
+.reg-pap-sub{ color:var(--text-soft); font-size:12px; margin-top:2px; }
+.log-entry.sel .log-entry-head{ padding-right:46px; }
+.reg-papelera-btn{ white-space:nowrap; flex:0 0 auto; }
+.reg-selbar .reg-selall, .reg-selbar .reg-selcount{ white-space:nowrap; }
+
+/* V-9: papelera de rutinas */
+.rut-card-pap{ border-style:dashed; border-color:rgba(255,107,91,.45); }
+.rut-card-pap .rut-chip{ color:#FF6B5B; border-color:rgba(255,107,91,.45); }
+
+/* W-1: pantalla Rachas (ciclos archivados del Tracker) */
+.racha-list{ max-height:62vh; }
+.racha-card{ background:var(--surface-3); border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+.racha-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.racha-name{ font-weight:700; font-size:14.5px; }
+.racha-pct{ font-family:var(--serif, Georgia, serif); font-size:26px; font-weight:700; color:var(--coral); line-height:1; }
+.racha-stats{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--text-soft); }
+.racha-grid{ display:flex; flex-direction:column; gap:4px; }
+.racha-week{ display:flex; align-items:center; gap:4px; }
+.racha-wl{ width:24px; font-size:9.5px; color:var(--text-dim); }
+.racha-dot{ width:16px; height:16px; border-radius:4px; background:var(--surface-2, rgba(0,0,0,.25)); border:1px solid var(--line-soft); flex:0 0 auto; }
+.racha-dot.status-A{ background:var(--coral); border-color:var(--coral); }
+.racha-dot.status-Descanso{ background:var(--teal); border-color:var(--teal); }
+.racha-dot.status-Otro{ background:var(--gold-vivid); border-color:var(--gold-vivid); }
+@media (max-width:560px){ .racha-dot{ width:13px; height:13px; } }
+
+/* X-1: atajos Ctrl+B / Ctrl+I / Ctrl+U visibles encima de los botones B, I y U */
+.notas-bar{ align-items:flex-end; }
+.notas-key{ display:inline-flex; flex-direction:column; align-items:center; gap:2px; }
+.notas-key small{ font-size:9px; line-height:1; letter-spacing:.02em; color:var(--text-dim); white-space:nowrap; user-select:none; pointer-events:none; }
+
+/* Y-1: galería "Mi yo del futuro" (Muro) */
+.futuro-add{ margin-left:auto; }
+.futuro-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px; }
+.futuro-tile{ position:relative; aspect-ratio:1/1; padding:0; border:1px solid var(--line-soft); border-radius:8px; background:var(--surface-3); overflow:hidden; cursor:pointer; display:block; }
+.futuro-tile img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s; }
+.futuro-tile:hover img{ transform:scale(1.04); }
+.futuro-ph{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; opacity:.7; }
+.futuro-badge{ position:absolute; right:6px; bottom:6px; background:rgba(0,0,0,.6); color:#fff; border-radius:12px; font-size:11px; padding:1px 7px; }
+.futuro-vis{ position:absolute; left:6px; top:6px; background:rgba(0,0,0,.55); border-radius:12px; font-size:12px; padding:1px 6px; line-height:1.4; }
+.futuro-tile.futuro-up{ cursor:default; display:flex; flex-direction:column; justify-content:center; gap:6px; padding:10px; text-align:center; }
+.futuro-up-n{ font-size:12px; color:var(--text-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.futuro-up-p{ font-size:11.5px; color:var(--text-dim); }
+.futuro-up-e{ font-size:12px; color:#F0A296; }
+.futuro-tile.err{ border-color:var(--brick, #D14F3D); }
+.futuro-viewer{ position:fixed; inset:0; z-index:9500; background:rgba(5,8,10,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:48px 56px 16px; }
+.futuro-stage{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
+.futuro-stage img, .futuro-stage video{ max-width:100%; max-height:100%; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+.futuro-load{ position:relative; display:flex; align-items:center; justify-content:center; max-width:100%; max-height:100%; }
+.futuro-prev{ max-height:60vh; max-width:100%; filter:blur(6px) brightness(.7); border-radius:6px; }
+.futuro-load-t{ position:absolute; color:#fff; font-size:14px; background:rgba(0,0,0,.55); padding:6px 12px; border-radius:20px; }
+.futuro-x{ position:absolute; top:10px; right:14px; background:rgba(255,255,255,.1); color:#fff; border:0; border-radius:50%; width:36px; height:36px; font-size:16px; cursor:pointer; }
+.futuro-nav{ position:absolute; top:50%; transform:translateY(-50%); background:rgba(255,255,255,.1); color:#fff; border:0; border-radius:50%; width:40px; height:40px; font-size:24px; line-height:1; cursor:pointer; }
+.futuro-nav.prev{ left:8px; } .futuro-nav.next{ right:8px; }
+.futuro-info{ width:100%; max-width:760px; display:flex; flex-direction:column; gap:6px; }
+.futuro-info input[type=text], .futuro-info select{ background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:7px 10px; font-family:inherit; font-size:13.5px; }
+.futuro-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.futuro-meta{ font-size:12px; color:var(--text-dim); flex:1; min-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.futuro-vishint{ font-size:11.5px; color:var(--text-dim); }
+@media (max-width:560px){ .futuro-grid{ grid-template-columns:repeat(3,1fr); } .futuro-viewer{ padding:48px 8px 12px; } .futuro-nav{ width:34px; height:34px; } }
+#muroFuturoPanel .panel-head .count{ margin-left:10px; }
+.futuro-big{ text-align:center; max-width:420px; line-height:1.5; display:flex; flex-direction:column; align-items:center; gap:8px; }
+
+/* Y-3: exceso de sueño (Registro diario y resumen semanal) */
+.exc-box{ border:1px solid var(--line-soft); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+.exc-top{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.exc-toggle{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; }
+.exc-sug{ display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--text-dim); }
+.exc-fields{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.exc-f label{ display:block; font-size:11px; color:var(--text-dim); margin-bottom:3px; }
+.exc-f input[type=number], .exc-f input[type=time]{ width:100%; background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:6px 8px; font-family:inherit; font-size:13px; }
+.exc-calc{ align-self:end; font-size:12px; color:var(--text-soft); min-height:16px; }
+.exc-view{ padding:0 16px 8px; }
+.exc-view label{ font-size:10px; text-transform:uppercase; color:var(--text-dim); font-weight:700; }
+.exc-items{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; color:var(--text-soft); margin-top:2px; }
+.exc-item b{ font-weight:600; color:var(--text-dim); margin-right:4px; }
+.exc-h{ font-size:13px; margin:14px 0 8px; }
+.exc-tabla{ width:100%; max-width:420px; border-collapse:collapse; font-size:13px; margin-bottom:10px; }
+.exc-tabla th, .exc-tabla td{ text-align:left; padding:5px 8px; border-bottom:1px solid var(--line-soft); }
+.exc-tabla th{ font-size:11px; color:var(--text-dim); font-weight:600; }
+.form-field .exc-top .exc-toggle{ display:inline-flex; flex-direction:row; align-items:center; gap:8px; margin:0; text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; color:var(--text); }
+.form-field .exc-top .exc-toggle input[type=checkbox]{ width:16px; height:16px; margin:0; padding:0; flex:0 0 auto; accent-color:var(--coral); }
+
 </style>
 </head>
 
@@ -6830,6 +7011,7 @@ function renderSettingsModal(){
     ${renderRegistroSection(STATE.settings.registro, T)}
     ${renderRutinaNombresSection()}
     ${renderTabsOrderSection()}
+    ${renderTutorialSection()}
     ${renderNotifSettingsSection(STATE.settings.notificaciones, T)}
     ${renderAnatSettingsSection()}
     ${renderSoundSection(STATE.settings.sonido, T)}
@@ -7909,6 +8091,45 @@ function dateTextOpenPicker(id){
   try{ hid.showPicker ? hid.showPicker() : hid.click(); }catch(e){ hid.focus(); }
 }
 
+// ---- W-1: Rachas = historial de ciclos archivados del Tracker de constancia ----
+function trackerRachas(){ return (STATE.tracker && Array.isArray(STATE.tracker.rachas)) ? STATE.tracker.rachas : []; }
+function trackerRachaCrear(t){
+  const days = (t.days || []).map(d=>({ date: d.date || "", status: d.status || null, hasLog: !!d.hasLog, comidaCal: d.comidaCal || null }));
+  const total = days.length, marcados = days.filter(d=>d.status).length;
+  const cnt = f=>days.filter(d=>d.status && f(d.status)).length;
+  let mejor = 0, cur = 0; days.forEach(d=>{ if(d.status){ cur++; if(cur > mejor) mejor = cur; } else cur = 0; });
+  return { id: "rc_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), archivadoEn: localISODate(),
+    nombre: t.nombre || "Ciclo de entrenamiento", semanas: t.semanas || Math.round(total / 7), startDate: t.startDate || (days[0] && days[0].date) || "",
+    endDate: (days[total - 1] && days[total - 1].date) || "", totalDias: total, marcados, pct: total ? Math.round(marcados / total * 100) : 0,
+    actividad: cnt(st=>st !== "Descanso" && st !== "Otro"), descanso: cnt(st=>st === "Descanso"), otro: cnt(st=>st === "Otro"),
+    conRegistro: days.filter(d=>d.hasLog).length, mejorRacha: mejor, days };
+}
+function trackerRachasModal(){ rutModal(`<div id="trackerRachasBox"></div>`, ()=>trackerRachasRender()); }
+function trackerRachasRender(){
+  const box = document.getElementById("trackerRachasBox"); if(!box) return;
+  const lst = trackerRachas().slice().reverse();
+  const card = r=>{
+    const weeks = []; for(let i = 0; i < r.days.length; i += 7) weeks.push(r.days.slice(i, i + 7));
+    const grid = weeks.map((w, wi)=>`<div class="racha-week"><span class="racha-wl">S${wi + 1}</span>${w.map(d=>`<span class="racha-dot ${trackerStatusClass(d.status)}${d.hasLog ? " haslog" : ""}" title="${dateIsoToText(d.date)}${d.status ? " · " + escapeHtml(d.status === "Otro" ? "Otra actividad" : (d.status === "Descanso" ? "Descanso" : rutinaNombre(d.status))) : " · sin marcar"}"></span>`).join("")}</div>`).join("");
+    return `<div class="racha-card"><div class="racha-head"><div><div class="racha-name">${escapeHtml(r.nombre)}</div>
+      <div class="reg-pap-sub">${dateIsoToText(r.startDate)} → ${dateIsoToText(r.endDate)} · ${r.semanas} semana${r.semanas === 1 ? "" : "s"} · archivado el ${dateIsoToText(r.archivadoEn)}</div></div>
+      <div class="racha-pct">${r.pct}%</div></div>
+      <div class="tracker-progress-bar"><div class="tracker-progress-fill" style="width:${r.pct}%"></div></div>
+      <div class="racha-stats"><span>${r.marcados} de ${r.totalDias} días marcados</span><span>Actividad ${r.actividad}</span><span>Descanso ${r.descanso}</span><span>Otra actividad ${r.otro}</span><span>Con registro ${r.conRegistro}</span><span>Mejor racha ${r.mejorRacha} día${r.mejorRacha === 1 ? "" : "s"}</span></div>
+      <div class="racha-grid">${grid}</div>
+      <div class="rut-modal-act"><button type="button" class="danger" onclick="trackerRachaBorrar('${r.id}')">Eliminar</button></div></div>`;
+  };
+  box.innerHTML = `<h3>🔥 Rachas <span class="rut-chip">${lst.length}</span></h3>
+    <p class="rut-hint">Cada vez que cambia el inicio o el fin del ciclo del Tracker, el ciclo anterior se guarda acá con su porcentaje y todos sus días.</p>
+    ${lst.length ? `<div class="reg-pap-list racha-list">${lst.map(card).join("")}</div>` : `<div class="rut-empty">Todavía no hay ciclos archivados.</div>`}
+    <div class="rut-modal-act"><button type="button" class="rut-primary" onclick="rutModalClose()">Cerrar</button></div>`;
+}
+function trackerRachaBorrar(id){
+  if(!STATE.tracker || !confirm("Se elimina este ciclo archivado. No se puede deshacer. ¿Continuar?")) return;
+  STATE.tracker.rachas = trackerRachas().filter(r=>r.id !== id);
+  saveState(); trackerRachasRender(); renderRegistro();
+}
+
 function createOrUpdateTracker(){
   const nombreEl = document.getElementById("trackerNombre");
   const semanasEl = document.getElementById("trackerSemanas");
@@ -7937,7 +8158,18 @@ function createOrUpdateTracker(){
     days.push({ date: dateStr, status: prevByDate[dateStr] || null, hasLog:false });
   }
 
-  STATE.tracker = { nombre, semanas, startDate, days };
+  // W-1: si cambia el inicio o el fin del ciclo, el ciclo anterior se archiva en "Rachas" ANTES de actualizarlo
+  const prevT = STATE.tracker;
+  let rachas = (prevT && Array.isArray(prevT.rachas)) ? prevT.rachas : [];
+  if(prevT && prevT.days && prevT.days.length){
+    const prevEnd = prevT.days[prevT.days.length - 1].date || isoAddDays(prevT.startDate, prevT.days.length - 1);
+    if(prevT.startDate !== startDate || prevEnd !== isoAddDays(startDate, totalDays - 1)){
+      syncTrackerFromLogs();   // deja el ciclo anterior con sus registros al día
+      rachas = rachas.concat([trackerRachaCrear(prevT)]);
+    }
+  }
+
+  STATE.tracker = { nombre, semanas, startDate, days, rachas };
   syncTrackerFromLogs();
   saveState();
   renderRegistro();
@@ -8049,12 +8281,12 @@ function renderTrackerPanel(){
             ${dateTextFieldHtml("trackerStart", t.startDate)}
           </div>
         </div>
-        <button class="primary-btn" onclick="if(confirm('Esto recalcula los días del tracker según la nueva configuración. Las marcas manuales en fechas que ya no coincidan se pierden. ¿Continuar?')) createOrUpdateTracker()">Actualizar tracker</button>
+        <button class="primary-btn" onclick="if(confirm('Esto recalcula los días del tracker según la nueva configuración. Si cambia el inicio o el fin del ciclo, el ciclo actual se archiva en Rachas. Las marcas manuales en fechas que ya no coincidan se pierden del tracker. ¿Continuar?')) createOrUpdateTracker()">Actualizar tracker</button>
       </details>`;
   }
   return `
   <div class="panel">
-    <div class="panel-head"><h2>Tracker de constancia</h2></div>
+    <div class="panel-head"><h2>Tracker de constancia</h2>${(t || trackerRachas().length) ? `<button type="button" class="reg-papelera-btn" onclick="trackerRachasModal()" title="Ciclos anteriores del Tracker">🔥 Rachas <span>${trackerRachas().length}</span></button>` : ""}</div>
     <div class="panel-body">${inner}</div>
   </div>`;
 }
@@ -8325,9 +8557,9 @@ function renderRegistro(){
         <div class="form-field">
           <label>Rutina realizada</label>
           <select id="newLogRoutine">
-            <option value="A">${escapeHtml(rutinaNombreLargo("A"))}</option>
-            <option value="B">${escapeHtml(rutinaNombreLargo("B"))}</option>
-            ${rutinasExtraIds().map(i=>`<option value="${i}">${escapeHtml(rutinaNombre(i))}</option>`).join("")}
+            ${rutinaActiva("A") ? `<option value="A">${escapeHtml(rutinaNombreLargo("A"))}</option>` : ""}
+            ${rutinaActiva("B") ? `<option value="B">${escapeHtml(rutinaNombreLargo("B"))}</option>` : ""}
+            ${rutinasExtraIds().filter(i=>rutinaActiva(i)).map(i=>`<option value="${i}">${escapeHtml(rutinaNombre(i))}</option>`).join("")}
             <option value="Descanso">Día de descanso</option>
             <option value="Otro">Otra actividad</option>
           </select>
@@ -8344,7 +8576,10 @@ function renderRegistro(){
         </div>
         <div class="form-field" data-regfield="sueno">
           <label>Sueño (horas)</label>
-          <input type="text" id="newLogSueno" placeholder="ej. 7h">
+          <input type="text" id="newLogSueno" placeholder="ej. 7h" oninput="excesoSugerir('new')">
+        </div>
+        <div class="form-field" data-regfield="sueno" style="grid-column:1 / -1">
+          ${excesoFieldHtml("new", null)}
         </div>
         <div class="form-field" data-regfield="comida" style="grid-column:1 / -1">
           <label>Alimentación del día</label>
@@ -8363,8 +8598,10 @@ function renderRegistro(){
     <div class="panel-head">
       <h2>Historial de registros</h2>
       <span class="count">${STATE.logs.daily.length} entradas</span>
+      ${(regPapelera().length || _regSelMode) ? `<button type="button" class="reg-papelera-btn" onclick="regPapeleraModal()" title="Registros eliminados: restaurar o borrar definitivamente">🗑 Papelera <span>${regPapelera().length}</span></button>` : ""}
     </div>
     <div class="panel-body" id="logHistory">
+      ${_regSelMode ? regSelBarHtml() : ""}
       ${STATE.logs.daily.length === 0 ?
         `<div class="empty-state"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3" rx="1"/><path d="M9 11h6M9 15h6"/></svg></div>Todavía no hay registros. Completá el formulario de arriba después de cada entrenamiento.</div>` :
         STATE.logs.daily.slice().reverse().map(entryToHtml).join("")
@@ -8458,11 +8695,86 @@ function comidaViewHtml(entry){
   return pill + ics + txt;
 }
 
+// ============================================================
+// Y-3: exceso de sueño en el Registro diario (solo registro de datos)
+// entry.exceso = { cama, dormido, acost, levant, calidad, desp, siestaN, siestaMin }  (ausente = sin marcar)
+// ============================================================
+const EXC_UMBRAL = 8;   // horas: por encima se sugiere marcar el exceso
+function excesoHoras(txt){   // "7h", "8,5", "8h30", "8:30" -> número de horas (o null)
+  const t = String(txt == null ? "" : txt).trim().toLowerCase().replace(",", "."); if(!t) return null;
+  let m = t.match(/^(\d{1,2})\s*(?:h|:)\s*(\d{1,2})/); if(m) return parseInt(m[1], 10) + parseInt(m[2], 10) / 60;
+  m = t.match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null;
+}
+function excesoFmtH(h){ if(h == null || isNaN(h)) return ""; const t = Math.round(h * 60), hh = Math.floor(t / 60), mm = t % 60; return mm ? hh + " h " + mm + " min" : hh + " h"; }
+function excesoCalc(a, b){   // horas entre acostarse y levantarse (cruza medianoche)
+  if(!/^\d{1,2}:\d{2}$/.test(a || "") || !/^\d{1,2}:\d{2}$/.test(b || "")) return null;
+  const ta = a.split(":"), tb = b.split(":"); let d = (parseInt(tb[0], 10) * 60 + parseInt(tb[1], 10)) - (parseInt(ta[0], 10) * 60 + parseInt(ta[1], 10)); if(d <= 0) d += 1440;
+  return d / 60;
+}
+function excesoFieldHtml(prefix, ex){
+  ex = ex || {}; const v = k=>escapeHtml(ex[k] == null ? "" : String(ex[k]));
+  const num = (k, lbl, step, ph)=>`<div class="exc-f"><label>${lbl}</label><input type="number" min="0" step="${step}" id="${prefix}Exc_${k}" value="${v(k)}" placeholder="${ph || ""}" oninput="excesoChanged('${prefix}')"></div>`;
+  return `<div class="exc-box" id="${prefix}ExcBox">
+    <div class="exc-top"><label class="exc-toggle"><input type="checkbox" id="${prefix}ExcOn" ${ex && Object.keys(ex).length ? "checked" : ""} onchange="excesoChanged('${prefix}')"> Exceso de sueño</label>
+      <span class="exc-sug" id="${prefix}ExcSug" style="display:none">Más de ${EXC_UMBRAL} h de sueño. <button type="button" class="secondary-btn" onclick="excesoMarcar('${prefix}')">Marcar exceso de sueño</button></span></div>
+    <div class="exc-fields" id="${prefix}ExcFields" style="display:none">
+      ${num("cama", "Horas en cama", "0.25", "ej. 9.5")}${num("dormido", "Horas dormidas", "0.25", "ej. 9")}
+      <div class="exc-f"><label>Se acostó</label><input type="time" id="${prefix}Exc_acost" value="${v("acost")}" oninput="excesoChanged('${prefix}')"></div>
+      <div class="exc-f"><label>Se levantó</label><input type="time" id="${prefix}Exc_levant" value="${v("levant")}" oninput="excesoChanged('${prefix}')"></div>
+      <div class="exc-f exc-calc" id="${prefix}ExcCalc"></div>
+      <div class="exc-f"><label>Calidad del sueño (1-5)</label><div class="scale-row" id="${prefix}ExcCal">${[1,2,3,4,5].map(n=>`<div class="scale-dot ${String(ex.calidad) === String(n) ? "active" : ""}" data-val="${n}" onclick="excesoDot('${prefix}', this)">${n}</div>`).join("")}</div></div>
+      ${num("desp", "Despertares en la noche", "1", "0")}${num("siestaN", "Siestas (cantidad)", "1", "0")}${num("siestaMin", "Siestas (minutos en total)", "5", "0")}
+    </div></div>`;
+}
+function excesoDot(prefix, el){ const on = el.classList.contains("active"); document.querySelectorAll("#" + prefix + "ExcCal .scale-dot").forEach(x=>x.classList.remove("active")); if(!on) el.classList.add("active"); excesoChanged(prefix); }
+function excesoSueldoId(prefix){ return prefix === "new" ? "newLogSueno" : "editLogSueno"; }
+function excesoChanged(prefix, silent){
+  const on = document.getElementById(prefix + "ExcOn"), f = document.getElementById(prefix + "ExcFields"); if(!on || !f) return;
+  f.style.display = on.checked ? "grid" : "none";
+  const g = id=>{ const e = document.getElementById(prefix + "Exc_" + id); return e ? e.value : ""; };
+  const calc = excesoCalc(g("acost"), g("levant")), cEl = document.getElementById(prefix + "ExcCalc");
+  if(cEl) cEl.textContent = calc != null ? "En cama según horarios: " + excesoFmtH(calc) : "";
+  const cama = document.getElementById(prefix + "Exc_cama"); if(cama) cama.placeholder = calc != null ? String(Math.round(calc * 4) / 4) : "ej. 9.5";
+  excesoSugerir(prefix);
+  if(prefix === "new" && !silent && typeof saveRegistroDraft === "function") saveRegistroDraft();
+}
+function excesoSugerir(prefix){   // sugiere marcar el exceso cuando el sueño supera las 8 h
+  const on = document.getElementById(prefix + "ExcOn"), sg = document.getElementById(prefix + "ExcSug"); if(!on || !sg) return;
+  const sIn = document.getElementById(excesoSueldoId(prefix)), g = id=>{ const e = document.getElementById(prefix + "Exc_" + id); return e ? e.value : ""; };
+  const hs = [sIn ? excesoHoras(sIn.value) : null, excesoHoras(g("cama")), excesoHoras(g("dormido")), excesoCalc(g("acost"), g("levant"))];
+  sg.style.display = (!on.checked && hs.some(h=>h != null && h > EXC_UMBRAL)) ? "inline-flex" : "none";
+}
+function excesoMarcar(prefix){ const on = document.getElementById(prefix + "ExcOn"); if(on){ on.checked = true; excesoChanged(prefix); } }
+function excesoRead(prefix){
+  const on = document.getElementById(prefix + "ExcOn"); if(!on || !on.checked) return null;
+  const g = id=>{ const e = document.getElementById(prefix + "Exc_" + id); return e ? String(e.value).trim() : ""; };
+  const dot = document.querySelector("#" + prefix + "ExcCal .scale-dot.active"), calc = excesoCalc(g("acost"), g("levant"));
+  const o = { cama: g("cama") || (calc != null ? String(Math.round(calc * 4) / 4) : ""), dormido: g("dormido"), acost: g("acost"), levant: g("levant"),
+    calidad: dot ? dot.dataset.val : "", desp: g("desp"), siestaN: g("siestaN"), siestaMin: g("siestaMin") };
+  return o;
+}
+function excesoApply(prefix, ex){
+  const on = document.getElementById(prefix + "ExcOn"); if(!on) return;
+  on.checked = !!ex; const set = (id, v)=>{ const e = document.getElementById(prefix + "Exc_" + id); if(e) e.value = v == null ? "" : v; };
+  ["cama","dormido","acost","levant","desp","siestaN","siestaMin"].forEach(k=>set(k, ex ? ex[k] : ""));
+  document.querySelectorAll("#" + prefix + "ExcCal .scale-dot").forEach(x=>x.classList.toggle("active", !!ex && String(ex.calidad) === x.dataset.val));
+  excesoChanged(prefix, true);
+}
+function excesoViewHtml(entry){
+  const e = entry.exceso; if(!e) return "";
+  const it = (l, v)=>(v === "" || v == null) ? "" : `<span class="exc-item"><b>${l}</b> ${escapeHtml(String(v))}</span>`;
+  const h = k=>{ const n = excesoHoras(e[k]); return n == null ? "" : excesoFmtH(n); };
+  const sie = (e.siestaN || e.siestaMin) ? ((e.siestaN || "0") + (e.siestaMin ? " (" + e.siestaMin + " min)" : "")) : "";
+  return `<div class="exc-view"><label>Exceso de sueño</label><div class="exc-items">${it("En cama", h("cama"))}${it("Dormidas", h("dormido"))}${it("Se acostó", e.acost)}${it("Se levantó", e.levant)}${it("Calidad", e.calidad ? e.calidad + "/5" : "")}${it("Despertares", e.desp)}${it("Siestas", sie)}</div></div>`;
+}
+
 function entryToHtml(entry){
   if(entry.id === _editingLogId) return editLogHtml(entry);
-  const typeLabel = {A:rutinaNombre("A"), B:rutinaNombre("B"), Descanso:"Descanso", Otro:"Otra actividad"}[entry.routine] || entry.routine;
+  const typeLabel = {A:rutinaNombre("A"), B:rutinaNombre("B"), Descanso:"Descanso", Otro:"Otra actividad"}[entry.routine] || rutinaNombre(entry.routine) || entry.routine;
+  const _pk = _regSelMode && _regSel.has(entry.id);
   return `
-  <div class="log-entry">
+  <div class="log-entry${_regSelMode ? " sel" : ""}${_pk ? " picked" : ""}" ${_regSelMode ? `data-logid="${entry.id}" onclick="regSelToggleOne('${entry.id}')"` : ""}>
+    ${_regSelMode ? `<span class="log-selbox" aria-hidden="true">${_pk ? "✓" : ""}</span>` : ""}
     <div class="log-entry-head">
       <span class="log-date">${entry.dateFormatted}${editedTagHtml(entry)}</span>
       <span class="log-type-badge">${typeLabel}</span>
@@ -8473,12 +8785,13 @@ function entryToHtml(entry){
       <div class="log-field"><label>Sueño</label><div class="v">${escapeHtml(entry.sueno||"—")}</div></div>
       <div class="log-field"><label>Alimentación</label><div class="v">${comidaViewHtml(entry)}</div></div>
     </div>
+    ${excesoViewHtml(entry)}
     ${(()=>{ const g = logGapValue(entry); return g > 0 ? `<div class="log-gap" title="Días sin sesión desde el registro anterior de esta rutina; descansos y días fuera del programa no cuentan">⏳ ${gapTexto(g)}</div>` : ""; })()}
     ${entry.notas ? `<div class="log-notes"><label style="font-size:10px;text-transform:uppercase;color:var(--text-dim);font-weight:700">Notas</label><div class="v">${notasHtml(entry.notas)}</div></div>` : ""}
-    <div style="padding:0 16px 14px; text-align:right">
+    ${_regSelMode ? "" : `<div style="padding:0 16px 14px; text-align:right">
       <button class="secondary-btn" onclick="startEditLog('${entry.id}')" style="margin-right:8px">Editar</button>
       <button class="secondary-btn" onclick="deleteLog('${entry.id}')">Eliminar registro</button>
-    </div>
+    </div>`}
   </div>`;
 }
 
@@ -8515,11 +8828,12 @@ function readRegistroForm(noTrim){
     comida: t(document.getElementById("newLogComida").value),
     comidaCal: comidaRead("new").cal,
     comidaTipos: comidaRead("new").tipos,
+    exceso: excesoRead("new"),
     notas: t(document.getElementById("newLogNotas").value)
   };
 }
 function registroDraftHasContent(d){
-  return !!(d && (d.energia || fatigaHas(d.fatiga) || d.sueno || d.comida || d.comidaCal || (d.comidaTipos && d.comidaTipos.length) || d.notas));
+  return !!(d && (d.energia || fatigaHas(d.fatiga) || d.sueno || d.comida || d.comidaCal || (d.comidaTipos && d.comidaTipos.length) || d.exceso || d.notas));
 }
 function loadRegistroDraft(){
   try{ const raw = localStorage.getItem(REG_DRAFT_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
@@ -8542,6 +8856,7 @@ function applyRegistroDraft(d){
   set("newLogDate", d.date); if(d.date != null && document.getElementById("newLogDateTxt")) dateTextFromPicker("newLogDate"); set("newLogRoutine", d.routine);
   set("newLogSueno", d.sueno); set("newLogComida", d.comida); set("newLogNotas", d.notas);
   comidaApply("new", d.comidaCal, d.comidaTipos);
+  excesoApply("new", d.exceso || null);
   [["scaleEnergia", d.energia], ["scaleFatiga", d.fatiga]].forEach(([id, v])=>{
     if(v === null || v === undefined || v === "") return;
     const dot = document.querySelector(`#${id} .scale-dot[data-val="${v}"]`);
@@ -8656,9 +8971,9 @@ function notasEditorHtml(id, text, ph){
   const fav = ["sans","serif","mono","manus"].map(function(k){ const f = NOTAS_FUENTES[k]; return `<button type="button" title="Fuente: ${f.n}" ${md} onclick="notasFont('${id}','${k}')" style="font-family:${(f.css||'inherit').replace(/'/g,'&quot;')};font-weight:600">${k === "sans" ? "Aa" : f.n}</button>`; }).join("");
   const all = Object.keys(NOTAS_FUENTES).map(function(k){ return `<option value="${k}">${NOTAS_FUENTES[k].n}</option>`; }).join("");
   return `<div class="notas-bar">` +
-    `<button type="button" id="${id}Bold" title="Negrita (Ctrl+B)" ${md} onclick="notasBold('${id}')"><b>B</b></button>` +
-    `<button type="button" id="${id}Ital" title="Cursiva (Ctrl+I)" ${md} onclick="notasCmd('${id}','italic')"><i>I</i></button>` +
-    `<button type="button" id="${id}Und" title="Subrayado (Ctrl+U)" ${md} onclick="notasCmd('${id}','underline')"><u>U</u></button>` +
+    `<span class="notas-key"><small>Ctrl+B</small><button type="button" id="${id}Bold" title="Negrita (Ctrl+B)" ${md} onclick="notasBold('${id}')"><b>B</b></button></span>` +
+    `<span class="notas-key"><small>Ctrl+I</small><button type="button" id="${id}Ital" title="Cursiva (Ctrl+I)" ${md} onclick="notasCmd('${id}','italic')"><i>I</i></button></span>` +
+    `<span class="notas-key"><small>Ctrl+U</small><button type="button" id="${id}Und" title="Subrayado (Ctrl+U)" ${md} onclick="notasCmd('${id}','underline')"><u>U</u></button></span>` +
     fav +
     `<select title="Todas las fuentes" onchange="notasFont('${id}',this.value);this.selectedIndex=0"><option value="">Más fuentes…</option>${all}</select>` +
     `<select title="Tamaño de letra" onchange="notasSize('${id}',this.value);this.selectedIndex=0"><option value="">Tamaño</option><option value="2">Pequeño</option><option value="3">Normal</option><option value="4">Grande</option><option value="5">Muy grande</option><option value="6">Enorme</option></select>` +
@@ -8794,13 +9109,21 @@ document.addEventListener("keydown", function(e){
 // Mapa por defecto (0 = domingo): A = lun, mié, vie (y domingo, opcional); B = mar, jue, sáb.
 // Se puede reemplazar con STATE.settings.registro.rutinaPorDia (lo expondrá el menú avanzado, U-2).
 const RUTINA_POR_DIA_DEFAULT = { 0:"", 1:"A", 2:"B", 3:"A", 4:"B", 5:"A", 6:"B" };
-function rutinaOpciones(){ return [["", "Sin asignar"], ["A", rutinaNombre("A")], ["B", rutinaNombre("B")], ...rutinasExtraIds().map(i=>[i, rutinaNombre(i)]), ["Descanso", "Día de descanso"], ["Otro", "Otra actividad"]]; }
+function rutinaOpciones(keep){   // V-6: solo rutinas activas (más, si hace falta, la inactiva que ya está elegida)
+  const rs = rutinasIdsVivas().concat(keep === "A" || keep === "B" ? [keep] : []).filter((i,ix,a)=>a.indexOf(i) === ix).filter(i=>rutinaActiva(i) || i === keep).map(i=>[i, rutinaNombre(i) + rutinaSufijo(i)]);
+  return [["", "Sin asignar"], ...rs, ["Descanso", "Día de descanso"], ["Otro", "Otra actividad"]];
+}
 const REG_DIAS = [[1,"Lunes"],[2,"Martes"],[3,"Miércoles"],[4,"Jueves"],[5,"Viernes"],[6,"Sábado"],[0,"Domingo"]];
 function regCfg(){
   const r = (typeof STATE !== "undefined" && STATE && STATE.settings && STATE.settings.registro) || {};
   return Object.assign({}, r, {
     rutinaAuto: r.rutinaAuto !== false,
     rutinaPorDia: Object.assign({}, RUTINA_POR_DIA_DEFAULT, r.rutinaPorDia || {}),
+    rutinaPorDiaEf: (function(){   // V-6: lo que realmente rige; un día asignado a una rutina inactiva queda "sin asignar" (la configuración se conserva)
+      const m = Object.assign({}, RUTINA_POR_DIA_DEFAULT, r.rutinaPorDia || {});
+      Object.keys(m).forEach(k=>{ const v = m[k]; if(v && v !== "Descanso" && v !== "Otro" && !rutinaActiva(v)) m[k] = ""; });
+      return m;
+    })(),
     campos: Object.assign({ energia:true, fatiga:true, sueno:true, comida:true }, r.campos || {}),
     notasFs: Number(r.notasFs) || 14, notasAlto: Number(r.notasAlto) || 140
   });
@@ -8809,8 +9132,8 @@ function rutinaDelDia(iso){
   const r = regCfg();
   if(!r.rutinaAuto || !iso) return null;
   const d = new Date(iso + "T12:00:00"); if(isNaN(d)) return null;
-  const v = r.rutinaPorDia[d.getDay()];
-  return v ? { value: v } : null; // vacío = no sugiere nada
+  const v = r.rutinaPorDiaEf[d.getDay()];
+  return v ? { value: v } : null; // vacío = no sugiere nada (también si la rutina del día está inactiva)
 }
 
 // U-2: engranaje del Registro diario + menú avanzado (Ajustes) — comparten la configuración STATE.settings.registro
@@ -8836,6 +9159,7 @@ function regApplyFields(){
 }
 function regGearHtml(){
   return `<div class="reg-toolbar">
+    ${_regScreen === "registro" ? `<button type="button" class="reg-gear reg-trash ${_regSelMode ? "on" : ""}" id="regTrashBtn" onclick="regSelToggle(event)" title="${_L("Eliminar registros", "Delete logs")}" aria-label="${_L("Eliminar registros", "Delete logs")}" aria-pressed="${_regSelMode}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>` : ""}
     <button type="button" class="reg-gear ${_regGearOpen ? "on" : ""}" id="regGearBtn" onclick="regGearToggleOpen(event)" title="${_L("Ajustes del registro diario", "Daily log settings")}" aria-label="${_L("Ajustes del registro diario", "Daily log settings")}" aria-expanded="${_regGearOpen}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -8921,7 +9245,7 @@ function settingsRegistroAdvanced(){
       </div>
       <div style="opacity:${r.rutinaAuto ? 1 : 0.45}; pointer-events:${r.rutinaAuto ? "auto" : "none"}">
         ${REG_DIAS.map(([dow, name]) => `<div class="settings-row"><span class="settings-row-label">${name}</span>
-          <select onchange="settingsSetRutinaDia(${dow}, this.value)" style="${selStyle}">${rutinaOpciones().map(([v, l]) => `<option value="${v}" ${r.rutinaPorDia[dow] === v ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select></div>`).join("")}
+          <select onchange="settingsSetRutinaDia(${dow}, this.value)" style="${selStyle}">${rutinaOpciones(r.rutinaPorDia[dow]).map(([v, l]) => `<option value="${v}" ${r.rutinaPorDia[dow] === v ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select></div>`).join("")}
         <div class="settings-row"><span class="reg-gear-desc">${_L("Un día en \"Sin asignar\" no sugiere nada; podés marcarlo como descanso.", "A day set to \"Unassigned\" suggests nothing; you can mark it as rest.")}</span>
           <button type="button" class="reg-reset-btn" onclick="settingsResetRutinaMapa()">${_L("Restablecer", "Reset")}</button></div>
       </div>
@@ -8938,7 +9262,37 @@ function rutinasX(){
   if(!STATE.rutinasX || typeof STATE.rutinasX !== "object") STATE.rutinasX = { order:[], items:{}, conservado:[] };
   const x = STATE.rutinasX;
   if(!Array.isArray(x.order)) x.order = []; if(!x.items) x.items = {}; if(!Array.isArray(x.conservado)) x.conservado = [];
+  if(!x.inactivas || typeof x.inactivas !== "object" || Array.isArray(x.inactivas)) x.inactivas = {};   // V-6: { id: true } = rutina inactiva (A y B incluidas)
+  if(!x.eliminadas || typeof x.eliminadas !== "object" || Array.isArray(x.eliminadas)) x.eliminadas = {};  // V-8: { A:true, B:true } = A/B eliminadas (ya no son rutinas base)
+  if(!Array.isArray(x.papelera)) x.papelera = [];   // V-9: rutinas eliminadas restaurables [{ id, nombre, base, fecha, ejercicios, snapshot, dias, inactiva, pos }]
   return x;
+}
+function rutinaEliminada(id){ return !!rutinasX().eliminadas[id]; }
+function rutinaSufijo(id){ return rutinaEliminada(id) ? " (eliminada)" : (rutinaActiva(id) ? "" : " (inactiva)"); }
+function rutinaObj(id){ return id === "A" ? STATE.rutinaA : (id === "B" ? STATE.rutinaB : rutinaItem(id)); }
+function rutinasIdsVivas(){ return ["A","B"].filter(i=>!rutinaEliminada(i)).concat(rutinasExtraIds()); }   // todas las rutinas que existen (activas e inactivas)
+function vistaInicial(){   // V-8: primera pestaña de rutina activa; sin rutinas, la pantalla Rutinas
+  const k = rutinaViewKeys().find(v=>rutinaActiva(rutinaIdDeVista(v)));
+  return k || "rutinas";
+}
+// V-6: rutinas Activas / Inactivas. Inactiva = sin pestaña ni selectores; conserva sus datos, registros y días asignados.
+function rutinaActiva(id){ const x = rutinasX(); return !x.inactivas[id] && !x.eliminadas[id]; }
+function rutinaIdDeVista(v){ if(v === "rutinaA") return "A"; if(v === "rutinaB") return "B"; const m = /^rutinaX_(.+)$/.exec(v || ""); return m ? m[1] : null; }
+function tabsEsInactiva(v){ const id = rutinaIdDeVista(v); return id !== null && !rutinaActiva(id); }
+function tabsInactiveApply(){
+  const cur = (typeof _currentView !== "undefined") ? _currentView : "";
+  tabsNavButtons().forEach(b=>{ const id = rutinaIdDeVista(b.dataset.view); b.hidden = tabsEsInactiva(b.dataset.view) && (id !== null && rutinaEliminada(id) || b.dataset.view !== cur); });   // la pestaña de una inactiva se ve solo mientras se la abre desde "Rutinas"
+  try{ if(window.tabsArrowsUpdate) window.tabsArrowsUpdate(); }catch(e){}
+}
+function rutinaDiasAsignados(id){ const rpd = regCfg().rutinaPorDia; return REG_DIAS.filter(([dow])=>rpd[dow] === id).map(([,n])=>n.slice(0,3)); }
+let _rutFiltro = "todas";
+function rutinaSetFiltro(f){ _rutFiltro = f; rutinasRender(); }
+function rutinaToggleActiva(id){
+  const x = rutinasX();
+  if(x.inactivas[id]) delete x.inactivas[id]; else x.inactivas[id] = true;
+  saveState(); rutinasSyncTabs();
+  try{ if(document.getElementById("newLogDate")) saveRegistroDraft(); renderRegistro(); }catch(e){}
+  rutinasRender();
 }
 function rutinaItem(id){ const x = rutinasX(); return (id && x.items[id]) || null; }
 function rutinaConservada(id){ return rutinasX().conservado.find(c=>c.id === id) || null; }
@@ -8947,7 +9301,7 @@ function rutinaGet(key){
   if(key === "rutinaA" || key === "rutinaB") return STATE[key];
   const id = rutinaKeyFromView(key); return id ? rutinaItem(id) : undefined;
 }
-function rutinaViewKeys(){ return ["rutinaA","rutinaB"].concat(rutinasExtraIds().map(i=>"rutinaX_" + i)); }
+function rutinaViewKeys(){ return ["rutinaA","rutinaB"].filter(k=>!rutinaEliminada(rutinaIdDeVista(k))).concat(rutinasExtraIds().map(i=>"rutinaX_" + i)); }
 function rutinasSyncTabs(){
   const nav = document.getElementById("tabs"), wrap = document.querySelector(".wrap"), anchor = document.getElementById("tabRutinas");
   if(!nav || !wrap || !anchor) return;
@@ -8995,35 +9349,51 @@ function rutIdDe(key){ return key === "A" || key === "B" ? key : key; }
 function rutinasRender(){
   const el = document.getElementById("view-rutinas"); if(!el) return;
   const x = rutinasX();
-  const all = ["A","B"].concat(rutinasExtraIds());
+  const ids = rutinasIdsVivas();
+  const activas = ids.filter(rutinaActiva), inactivas = ids.filter(i=>!rutinaActiva(i));
+  const orden = activas.concat(inactivas);   // V-6: activas arriba, inactivas abajo
+  const shown = _rutFiltro === "activas" ? activas : (_rutFiltro === "inactivas" ? inactivas : orden);
   const card = id=>{
     const r = rutinaGet(id === "A" ? "rutinaA" : (id === "B" ? "rutinaB" : "rutinaX_" + id)); if(!r) return "";
     const logs = rutLogsDe(id); const last = logs.map(l=>l.date).sort().pop();
-    const base = id === "A" || id === "B";
-    return `<div class="rut-card"><div class="rut-card-main">
-      <div class="rut-card-name">${escapeHtml(rutinaNombre(id))}${base ? ' <span class="rut-chip">base</span>' : ""}</div>
-      <div class="rut-card-sub">${(r.exercises || []).length} ejercicios · ${logs.length} registro(s)${last ? " · último: " + escapeHtml(last) : ""}${r.ciclo ? " · " + escapeHtml(r.ciclo) : ""}</div></div>
+    const act = rutinaActiva(id), dias = rutinaDiasAsignados(id);
+    const diasTxt = dias.length ? ` · Días asignados: ${dias.join(", ")}${act ? "" : " (en pausa)"}` : "";
+    return `<div class="rut-card${act ? "" : " rut-off"}"><div class="rut-card-main">
+      <div class="rut-card-name">${escapeHtml(rutinaNombre(id))}
+        <span class="rut-estado ${act ? "on" : "off"}">${act ? "Activo" : "Inactivo"}</span>
+        <button type="button" class="rut-switch${act ? " on" : ""}" role="switch" aria-checked="${act}" aria-label="${act ? "Desactivar" : "Activar"} ${escapeHtml(rutinaNombre(id))}" title="${act ? "Desactivar: sin pestaña ni selectores" : "Activar: vuelve a las pestañas y selectores"}" onclick="rutinaToggleActiva('${id}')"></button></div>
+      <div class="rut-card-sub">${(r.exercises || []).length} ejercicios · ${logs.length} registro(s)${last ? " · último: " + escapeHtml(last) : ""}${r.ciclo ? " · " + escapeHtml(r.ciclo) : ""}${diasTxt}</div></div>
       <div class="rut-card-act">
         <button onclick="showView('${id === "A" ? "rutinaA" : (id === "B" ? "rutinaB" : "rutinaX_" + id)}')">Abrir</button>
         <button onclick="rutinaNuevaModal('${id}')">Duplicar</button>
         <button onclick="rutinaExportarModal('${id}')">Guardar copia</button>
-        ${base ? "" : `<button class="danger" onclick="rutinaEliminarModal('${id}')">Eliminar</button>`}
+        <button class="danger" onclick="rutinaEliminarModal('${id}')">Eliminar</button>
       </div></div>`;
   };
   const cons = x.conservado.map(c=>`<div class="rut-card rut-card-cons"><div class="rut-card-main"><div class="rut-card-name">${escapeHtml(c.nombre)} <span class="rut-chip">info conservada</span></div>
       <div class="rut-card-sub">Eliminada el ${escapeHtml(c.fecha || "")}${c.fechaInicio ? " · inicio " + escapeHtml(c.fechaInicio) : ""}${c.ciclo ? " · " + escapeHtml(c.ciclo) : ""} · ${c.logs || 0} registro(s) conservados</div></div>
       <div class="rut-card-act"><button class="danger" onclick="rutinaDescartarConservada('${c.id}')">Descartar</button></div></div>`).join("");
-  el.innerHTML = `<div class="panel"><div class="panel-head"><h2>Rutinas</h2><span class="count">${all.length}</span></div><div class="panel-body">
-    <p class="rut-intro">Cada rutina tiene su propia pestaña. Podés crear una nueva, duplicar una existente, guardar una copia en un archivo (eligiendo qué incluir) o importar una.</p>
+  const pap = x.papelera.map(p=>{
+    const dd = (p.dias || []).map(k=>{ const f = REG_DIAS.find(d=>String(d[0]) === String(k)); return f ? f[1].slice(0,3) : ""; }).filter(Boolean);
+    return `<div class="rut-card rut-card-pap"><div class="rut-card-main"><div class="rut-card-name">${escapeHtml(p.nombre)} <span class="rut-chip">en la papelera</span></div>
+      <div class="rut-card-sub">Eliminada el ${escapeHtml(p.fecha || "")} · ${p.ejercicios || 0} ejercicios · ${rutLogsDe(p.id).length} registro(s)${dd.length ? " · Días asignados: " + dd.join(", ") : ""}${p.inactiva ? " · era inactiva" : ""}</div></div>
+      <div class="rut-card-act"><button class="rut-primary" onclick="rutinaRestaurar('${p.id}')">Restaurar</button><button class="danger" onclick="rutinaDefModal('${p.id}')">Eliminar definitivamente</button></div></div>`;
+  }).join("");
+  const fbtn = (k, t, n)=>`<button type="button" class="rut-fchip${_rutFiltro === k ? " on" : ""}" onclick="rutinaSetFiltro('${k}')">${t} <span>${n}</span></button>`;
+  const vacio = !ids.length ? "No tenés rutinas. Creá una con «+ Nueva rutina» o importá una copia." : (_rutFiltro === "inactivas" ? "No hay rutinas inactivas." : "No hay rutinas activas.");
+  el.innerHTML = `<div class="panel"><div class="panel-head"><h2>Rutinas</h2><span class="count">${ids.length}</span></div><div class="panel-body">
+    <p class="rut-intro">Cada rutina activa tiene su propia pestaña. Una rutina inactiva deja de verse en las pestañas y en los selectores, pero conserva sus datos, registros y días asignados. Podés crear una nueva, duplicar una existente, guardar una copia en un archivo (eligiendo qué incluir) o importar una.</p>
     <div class="rut-toolbar"><button class="rut-primary" onclick="rutinaNuevaModal()">+ Nueva rutina</button><button onclick="rutinaImportarArchivo()">Importar archivo</button></div>
-    <div class="rut-list">${all.map(card).join("")}</div>
+    <div class="rut-filter" role="group" aria-label="Filtrar rutinas">${fbtn("todas","Todas",ids.length)}${fbtn("activas","Activas",activas.length)}${fbtn("inactivas","Inactivas",inactivas.length)}</div>
+    <div class="rut-list">${shown.length ? shown.map(card).join("") : `<div class="rut-empty">${vacio}</div>`}</div>
+    ${pap ? `<h3 class="rut-sub">🗑 Papelera (${x.papelera.length})</h3><p class="rut-hint">Las rutinas eliminadas esperan acá: podés restaurarlas con todo lo que tenían. Si las eliminás definitivamente, ya no se pueden recuperar.</p><div class="rut-list">${pap}</div>` : ""}
     ${cons ? `<h3 class="rut-sub">Información conservada de rutinas eliminadas</h3><div class="rut-list">${cons}</div>` : ""}
   </div></div>`;
 }
 
 // ---------- crear / duplicar ----------
 function rutinaNuevaModal(baseId){
-  const opts = ["A","B"].concat(rutinasExtraIds()).map(i=>`<option value="${i}" ${i === baseId ? "selected" : ""}>Copia de ${escapeHtml(rutinaNombre(i))}</option>`).join("");
+  const opts = rutinasIdsVivas().map(i=>`<option value="${i}" ${i === baseId ? "selected" : ""}>Copia de ${escapeHtml(rutinaNombre(i))}</option>`).join("");
   rutModal(`<h3>${baseId ? "Duplicar rutina" : "Nueva rutina"}</h3>
     <label>Nombre</label><input type="text" id="rutNewNombre" maxlength="30" value="${baseId ? escapeHtml(rutinaNombre(baseId)) + " (copia)" : ""}" placeholder="Ej.: Pierna y glúteos">
     <label>Punto de partida</label><select id="rutNewBase"><option value="">Rutina vacía</option>${opts}</select>
@@ -9110,29 +9480,71 @@ function rutinaImportarArchivo(){
 }
 
 // ---------- eliminar ----------
-function rutinaEliminarModal(id){
-  const it = rutinaItem(id); if(!it) return; const n = rutLogsDe(id).length;
-  rutModal(`<h3>Eliminar «${escapeHtml(it.nombre)}»</h3>
-    <p class="rut-hint">La rutina (ejercicios, título, descripción y regresión) se elimina. ¿Qué hacemos con su información personal (fecha de inicio, ciclo, notas) y sus ${n} registro(s) diario(s)?</p>
+function rutinaEnPapelera(id){ return rutinasX().papelera.find(p=>p.id === id) || null; }
+function rutPorDiaStore(){ const st = STATE.settings = STATE.settings || {}; st.registro = st.registro || {}; st.registro.rutinaPorDia = st.registro.rutinaPorDia || {}; return st.registro.rutinaPorDia; }
+function rutinaEliminarModal(id){   // V-9: eliminar manda la rutina entera a la papelera (restaurable)
+  const it = rutinaObj(id); if(!it || rutinaEliminada(id)) return; const n = rutLogsDe(id).length, nom = rutinaNombre(id);
+  rutModal(`<h3>Mover «${escapeHtml(nom)}» a la papelera</h3>
+    <p class="rut-hint">La rutina sale de las pestañas y de los selectores, pero se guarda entera en la papelera (ejercicios, información personal, días asignados y sus ${n} registro(s) diario(s)). Podés restaurarla cuando quieras desde la pantalla Rutinas.</p>
     <div class="rut-modal-col">
-      <button class="rut-primary" onclick="rutinaEliminar('${id}', true)">Conservar la información personal</button>
-      <button class="danger" onclick="rutinaEliminar('${id}', false)">Desechar todo (incluye los ${n} registro(s))</button>
+      <button class="rut-primary" onclick="rutinaAPapelera('${id}')">Mover a la papelera</button>
       <button onclick="rutModalClose()">Cancelar</button>
     </div>`);
 }
-function rutinaEliminar(id, conservar){
-  const x = rutinasX(), it = rutinaItem(id); if(!it) return;
-  if(!conservar && !confirm("Se borrarán la rutina, su información personal y sus registros diarios. No se puede deshacer. ¿Continuar?")) return;
-  const logs = rutLogsDe(id);
-  if(conservar){
-    x.conservado.push({ id, nombre: it.nombre, fecha: new Date().toISOString().slice(0,10), fechaInicio: it.fechaInicio || "", ciclo: it.ciclo || "", notaPersonal: it.notaPersonal || "", logs: logs.length });
-  }else{
-    STATE.logs.daily = STATE.logs.daily.filter(l=>l.routine !== id);
-  }
-  delete x.items[id]; x.order = x.order.filter(i=>i !== id);
-  try{ const rpd = STATE.settings && STATE.settings.registro && STATE.settings.registro.rutinaPorDia; if(rpd) Object.keys(rpd).forEach(k=>{ if(rpd[k] === id) rpd[k] = ""; }); }catch(e){}
-  if(_currentView === "rutinaX_" + id) showView("rutinas");
+function rutinaAPapelera(id){
+  const x = rutinasX(), it = rutinaObj(id), esBase = (id === "A" || id === "B"); if(!it || rutinaEliminada(id)) return;
+  const rpd = rutPorDiaStore(), merged = regCfg().rutinaPorDia, dias = [];
+  Object.keys(merged).forEach(k=>{ if(merged[k] === id){ dias.push(k); rpd[k] = ""; } });
+  x.papelera = x.papelera.filter(p=>p.id !== id);
+  x.papelera.push({ id, nombre: rutinaNombre(id), base: esBase, fecha: localISODate(new Date()), ejercicios: (it.exercises || []).length,
+    snapshot: JSON.parse(JSON.stringify(it)), dias, inactiva: !!x.inactivas[id], pos: esBase ? null : x.order.indexOf(id) });
+  if(esBase){   // A y B se vacían y quedan marcadas como eliminadas (la copia completa vive en la papelera)
+    Object.assign(it, { exercises: [], title: "", desc: "", regresion: "", fechaInicio: "", ciclo: "", notaPersonal: "" });
+    x.eliminadas[id] = true; delete x.inactivas[id];
+  }else{ delete x.items[id]; x.order = x.order.filter(i=>i !== id); delete x.inactivas[id]; }
+  const _vk = esBase ? "rutina" + id : "rutinaX_" + id;
   saveState(); rutModalClose(); rutinasSyncTabs();
+  if(_currentView === _vk) showView(vistaInicial());
+  try{ if(document.getElementById("newLogDate")) saveRegistroDraft(); renderRegistro(); }catch(e){}
+  rutinasRender();
+}
+function rutinaRestaurar(id){
+  const x = rutinasX(), i = x.papelera.findIndex(p=>p.id === id); if(i < 0) return;
+  const p = x.papelera[i], snap = JSON.parse(JSON.stringify(p.snapshot || {}));
+  if(p.base){
+    const key = id === "A" ? "rutinaA" : "rutinaB", r = STATE[key];
+    Object.keys(r).forEach(k=>delete r[k]); Object.assign(r, snap); delete x.eliminadas[id];
+  }else{
+    x.items[id] = snap; x.order.splice(Math.min(Math.max(p.pos | 0, 0), x.order.length), 0, id);
+  }
+  if(p.inactiva) x.inactivas[id] = true;
+  if(p.dias && p.dias.length){ const rpd = rutPorDiaStore(); p.dias.forEach(k=>{ rpd[k] = id; }); }
+  x.papelera.splice(i, 1);
+  saveState(); rutinasSyncTabs(); rutinaApplyNames();
+  try{ renderRoutine(p.base ? (id === "A" ? "rutinaA" : "rutinaB") : "rutinaX_" + id); }catch(e){}
+  try{ tabsInactiveApply(); }catch(e){}
+  try{ if(document.getElementById("newLogDate")) saveRegistroDraft(); renderRegistro(); }catch(e){}
+  rutinasRender();
+}
+function rutinaDefModal(id){   // V-9: eliminar definitivamente (desde la papelera): no se puede restaurar
+  const p = rutinaEnPapelera(id); if(!p) return; const n = rutLogsDe(id).length;
+  rutModal(`<h3>Eliminar definitivamente «${escapeHtml(p.nombre)}»</h3>
+    <p class="rut-hint">Después de esto la rutina no se puede restaurar. ¿Qué hacemos con su información personal (fecha de inicio, ciclo, notas) y sus ${n} registro(s) diario(s)?</p>
+    <div class="rut-modal-col">
+      <button class="rut-primary" onclick="rutinaEliminarDef('${id}', true)">Conservar la información personal</button>
+      <button class="danger" onclick="rutinaEliminarDef('${id}', false)">Desechar todo (incluye los ${n} registro(s))</button>
+      <button onclick="rutModalClose()">Cancelar</button>
+    </div>`);
+}
+function rutinaEliminarDef(id, conservar){
+  const x = rutinasX(), p = rutinaEnPapelera(id); if(!p) return; const snap = p.snapshot || {};
+  const msg = conservar ? "La rutina se eliminará de forma definitiva y no se podrá restaurar. Se conservará su información personal. ¿Continuar?"
+                        : "Se borrarán de forma definitiva la rutina, su información personal y sus registros diarios. No se puede deshacer. ¿Continuar?";
+  if(!confirm(msg)) return;
+  if(conservar) x.conservado.push({ id, nombre: p.nombre, fecha: localISODate(new Date()), fechaInicio: snap.fechaInicio || "", ciclo: snap.ciclo || "", notaPersonal: snap.notaPersonal || "", logs: rutLogsDe(id).length });
+  else STATE.logs.daily = STATE.logs.daily.filter(l=>l.routine !== id);
+  x.papelera = x.papelera.filter(q=>q.id !== id);
+  saveState(); rutModalClose();
   try{ if(document.getElementById("newLogDate")) saveRegistroDraft(); renderRegistro(); }catch(e){}
   rutinasRender();
 }
@@ -9145,6 +9557,7 @@ function rutinaNombre(k){
   const n = (typeof STATE !== "undefined" && STATE && STATE.meta && STATE.meta.rutinaNombres) || {};
   if(k !== "A" && k !== "B"){
     const it = rutinaItem(k); if(it) return String(it.nombre || "").trim() || "Rutina";
+    const pp = rutinaEnPapelera(k); if(pp) return pp.nombre;   // V-9
     const c = rutinaConservada(k); return c ? c.nombre : String(k);
   }
   const v = String(n[k] || "").trim();
@@ -9162,7 +9575,7 @@ function rutinaKeyFromView(v){
 }
 function rutinaApplyNames(){
   rutinasSyncTabs();
-  ["A","B"].concat(rutinasExtraIds()).forEach(k=>{
+  rutinasIdsVivas().forEach(k=>{
     const b = document.querySelector(`.tab-btn[data-view="${k === "A" || k === "B" ? "rutina" + k : "rutinaX_" + k}"]`);
     if(b && !b.querySelector("input")) b.textContent = rutinaNombre(k);
     ["newLogRoutine","editLogRoutine"].forEach(id=>{
@@ -9243,6 +9656,7 @@ function tabsApplyOrder(){
   const nav = document.getElementById("tabs"), arrowR = document.getElementById("tabsArrowR");
   if(!nav || !arrowR) return;
   const btns = tabsNavButtons(); if(!btns.length) return;
+  tabsInactiveApply();   // V-6
   const st0 = (STATE && STATE.settings && Array.isArray(STATE.settings.tabOrder)) ? STATE.settings.tabOrder : [];
   const saved = st0.length ? st0 : tabsDefaultOrder();
   const byView = {}; btns.forEach(b=>{ byView[b.dataset.view] = b; });
@@ -9260,10 +9674,19 @@ function tabsApplyOrder(){
   result.forEach(k=>nav.insertBefore(byView[k], arrowR));
   try{ if(window.tabsArrowsUpdate) window.tabsArrowsUpdate(); }catch(e){}
 }
-function tabsOrderCurrent(){ return tabsNavButtons().map(b=>({ key:b.dataset.view, label:(b.textContent || "").trim() })); }
+function tabsOrderCurrent(){ return tabsNavButtons().filter(b=>!tabsEsInactiva(b.dataset.view)).map(b=>({ key:b.dataset.view, label:(b.textContent || "").trim() })); }
 function tabsOrderSet(keys, save){
   ensureSettings();
-  STATE.settings.tabOrder = keys.slice();
+  // V-6: las pestañas de rutinas inactivas no se listan, pero conservan su lugar para cuando se reactiven
+  const prev = (Array.isArray(STATE.settings.tabOrder) && STATE.settings.tabOrder.length) ? STATE.settings.tabOrder : tabsNavButtons().map(b=>b.dataset.view);
+  const merged = keys.slice();
+  prev.forEach((k, i)=>{
+    if(!tabsEsInactiva(k) || merged.includes(k)) return;
+    let at = 0;
+    for(let j = i - 1; j >= 0; j--){ const ix = merged.indexOf(prev[j]); if(ix >= 0){ at = ix + 1; break; } }
+    merged.splice(at, 0, k);
+  });
+  STATE.settings.tabOrder = merged;
   tabsApplyOrder();
   if(save !== false) saveState();
 }
@@ -9325,6 +9748,7 @@ function tabsOrderOpen(){
     <ul class="tabs-order-list" id="tabsOrderList"></ul>
     <div class="tabs-order-foot">
       <button type="button" onclick="tabsOrderReset()">${_L("Restablecer orden original", "Restore original order")}</button>
+      <button type="button" onclick="rutModalClose(); tabsGuideStart();">▶ ${_L("Ver cómo", "See how")}</button>
       <button type="button" class="tabs-order-done" onclick="rutModalClose()">${_L("Listo", "Done")}</button>
     </div>`, ()=>tabsOrderRender());
 }
@@ -9338,8 +9762,9 @@ function renderTabsOrderSection(){
 }
 
 function renderRutinaNombresSection(){
+  if(!rutinasIdsVivas().length) return "";   // V-8: sin rutinas no hay nombres que editar
   const inp = "background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:5px 9px; font-size:12.5px; width:190px";
-  const row = (k, def) => `<div class="settings-row"><span class="settings-row-label">${_L("Pestaña", "Tab")} “${def}”</span>
+  const row = (k, def) => rutinaEliminada(k) ? "" : `<div class="settings-row"><span class="settings-row-label">${_L("Pestaña", "Tab")} “${def}”</span>
     <input type="text" maxlength="30" value="${escapeHtml(rutinaNombre(k) === def ? "" : rutinaNombre(k))}" placeholder="${def}" onchange="rutinaSetNombre('${k}', this.value)" style="${inp}"></div>`;
   return `
   <div class="settings-section">
@@ -9372,7 +9797,7 @@ function diasSinEntrenarCalc(routine, dateISO, excludeId){
     if(rs && rs.length) skip = true;                                   // hubo sesión (o descanso/otra actividad) registrada
     else if(trk[cur]) skip = true;                                      // marcado a mano en el Tracker (entreno, descanso u otra actividad)
     else if(progOn){                                                    // día sin rutina en el calendario semanal = fuera del programa
-      const v = cfg.rutinaPorDia[new Date(cur + "T12:00:00").getDay()];
+      const v = cfg.rutinaPorDiaEf[new Date(cur + "T12:00:00").getDay()];
       if(!gapEsRutinaEntreno(v)) skip = true;
     }
     if(!skip) n++;
@@ -9449,6 +9874,7 @@ function commitLog(f){
     comidaCal: f.comidaCal || null, comidaTipos: Array.isArray(f.comidaTipos) ? f.comidaTipos : [],
     notas: f.notas || ""
   });
+  if(f.exceso) STATE.logs.daily[STATE.logs.daily.length - 1].exceso = f.exceso;
   { const nl = STATE.logs.daily[STATE.logs.daily.length - 1];
     const g = diasSinEntrenarCalc(nl.routine, nl.date, nl.id);
     if(g > 0) nl.diasSinEntrenar = g; }        // V-3: queda guardado dentro de la tarjeta
@@ -9622,9 +10048,9 @@ function editLogHtml(e){
         <div class="form-field"><label>Fecha</label>${dateTextFieldHtml("editLogDate", e.date || "")}</div>
         <div class="form-field"><label>Rutina realizada</label>
           <select id="editLogRoutine">
-            ${opt("A", rutinaNombreLargo("A"))}
-            ${opt("B", rutinaNombreLargo("B"))}
-            ${rutinasExtraIds().map(i=>opt(i, escapeHtml(rutinaNombre(i)))).join("")}
+            ${(rutinaActiva("A") || e.routine === "A") ? opt("A", rutinaNombreLargo("A") + rutinaSufijo("A")) : ""}
+            ${(rutinaActiva("B") || e.routine === "B") ? opt("B", rutinaNombreLargo("B") + rutinaSufijo("B")) : ""}
+            ${rutinasExtraIds().filter(i=>rutinaActiva(i) || e.routine === i).map(i=>opt(i, escapeHtml(rutinaNombre(i)) + rutinaSufijo(i))).join("")}
             ${(e.routine && !["A","B","Descanso","Otro"].includes(e.routine) && !rutinaItem(e.routine)) ? opt(e.routine, escapeHtml(rutinaNombre(e.routine)) + " (eliminada)") : ""}
             ${opt("Descanso", "Día de descanso")}
             ${opt("Otro", "Otra actividad")}
@@ -9632,7 +10058,8 @@ function editLogHtml(e){
         </div>
         <div class="form-field"><label>Energía (1-5)</label><div class="scale-row" id="scaleEditEnergia">${dots(e.energia)}</div></div>
         <div class="form-field"><label>Fatiga / dolor muscular (0-5)</label>${fatigaScaleHtml("scaleEditFatiga", e.fatiga)}</div>
-        <div class="form-field"><label>Sueño (horas)</label><input type="text" id="editLogSueno" value="${escapeHtml(e.sueno || "")}"></div>
+        <div class="form-field"><label>Sueño (horas)</label><input type="text" id="editLogSueno" value="${escapeHtml(e.sueno || "")}" oninput="excesoSugerir('edit')"></div>
+        <div class="form-field" style="grid-column:1 / -1">${excesoFieldHtml("edit", e.exceso)}</div>
         <div class="form-field" style="grid-column:1 / -1"><label>Alimentación del día</label>${comidaFieldHtml("edit", "editLogComida", e.comida, e.comidaCal, e.comidaTipos)}</div>
       </div>
       <div class="form-field" style="margin-bottom:14px"><label>Notas</label>${notasEditorHtml("editLogNotas", e.notas || "", "")}</div>
@@ -9651,6 +10078,7 @@ function attachEditLogHandlers(){
     });
   });
   attachFatigaHandlers("scaleEditFatiga");
+  if(document.getElementById("editExcOn")) excesoChanged("edit", true);
 }
 function startEditLog(id){
   _editingLogId = id;
@@ -9685,6 +10113,7 @@ function saveEditLog(id){
   const cm = comidaRead("edit");
   entry.comidaCal = cm.cal || null;
   entry.comidaTipos = cm.tipos;
+  { const ex = excesoRead("edit"); if(ex) entry.exceso = ex; else delete entry.exceso; }
   entry.notas = document.getElementById("editLogNotas").value.trim();
   entry.editedAt = new Date().toISOString();
   { const g = diasSinEntrenarCalc(entry.routine, entry.date, entry.id);   // V-3: se recalcula al cambiar fecha o rutina
@@ -9696,15 +10125,132 @@ function saveEditLog(id){
 }
 
 function deleteLog(id){
-  if(!confirm("¿Eliminar este registro?")) return;
-  STATE.logs.daily = STATE.logs.daily.filter(l=>l.id!==id);
-  saveState();
+  if(!confirm("¿Mover este registro a la papelera?\n\nPodés restaurarlo desde \"Papelera\" en el historial.")) return;
+  regLogsAPapelera([id]);
+  regRefreshAfterLogs();
+}
+// ============================================================
+// V-7: eliminar registros del Registro diario (modo selección + papelera restaurable)
+// ============================================================
+let _regSelMode = false;
+const _regSel = new Set();
+function regPapelera(){
+  if(!STATE.logs) STATE.logs = { daily: [], weekly: [] };
+  if(!Array.isArray(STATE.logs.papelera)) STATE.logs.papelera = [];
+  return STATE.logs.papelera;
+}
+function regSelBarHtml(){
+  const n = _regSel.size, tot = STATE.logs.daily.length;
+  return `<div class="reg-selbar" id="regSelBar">
+    <label class="reg-selall"><input type="checkbox" id="regSelAll" ${tot && n === tot ? "checked" : ""} onchange="regSelAll(this.checked)"> Seleccionar todo</label>
+    <span class="reg-selcount" id="regSelCount">${n} de ${tot}</span>
+    <span class="reg-sp"></span>
+    <button type="button" class="reg-seldel" id="regSelDel" ${n ? "" : "disabled"} onclick="regSelDelete()">Eliminar (${n})</button>
+    <button type="button" class="reg-selcancel" onclick="regSelToggle()">Cancelar</button>
+  </div>`;
+}
+function regSelRepaintAll(){
+  try{ if(document.getElementById("newLogDate")) saveRegistroDraft(); }catch(e){}
   renderRegistro();
 }
+function regSelToggle(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  _regSelMode = !_regSelMode; _regSel.clear();
+  if(_regSelMode){ _regGearOpen = false; }
+  regSelRepaintAll();
+}
+function regSelSync(){
+  const n = _regSel.size, tot = STATE.logs.daily.length;
+  document.querySelectorAll("#logHistory .log-entry.sel").forEach(el=>{
+    const on = _regSel.has(el.dataset.logid);
+    el.classList.toggle("picked", on);
+    const b = el.querySelector(".log-selbox"); if(b) b.textContent = on ? "✓" : "";
+  });
+  const cnt = document.getElementById("regSelCount"); if(cnt) cnt.textContent = n + " de " + tot;
+  const del = document.getElementById("regSelDel"); if(del){ del.disabled = !n; del.textContent = "Eliminar (" + n + ")"; }
+  const all = document.getElementById("regSelAll"); if(all) all.checked = tot > 0 && n === tot;
+}
+function regSelToggleOne(id){ if(_regSel.has(id)) _regSel.delete(id); else _regSel.add(id); regSelSync(); }
+function regSelAll(on){ _regSel.clear(); if(on) STATE.logs.daily.forEach(l=>_regSel.add(l.id)); regSelSync(); }
+function regLogsAPapelera(ids){
+  const set = new Set(ids), pap = regPapelera(), now = new Date().toISOString();
+  STATE.logs.daily.filter(l=>set.has(l.id)).forEach(l=>{ const c = JSON.parse(JSON.stringify(l)); c.eliminadoEn = now; pap.push(c); });
+  STATE.logs.daily = STATE.logs.daily.filter(l=>!set.has(l.id));
+}
+function regRefreshAfterLogs(){
+  saveState();
+  try{ renderRegistro(); }catch(e){ console.error(e); }
+  try{ if(typeof renderSemanal === "function") renderSemanal(); }catch(e){}
+}
+function regSelDelete(){
+  const ids = Array.from(_regSel).filter(id=>STATE.logs.daily.some(l=>l.id === id));
+  if(!ids.length) return;
+  const all = ids.length === STATE.logs.daily.length;
+  if(!confirm(all ? `¿Mover TODOS los registros (${ids.length}) a la papelera?\n\nPodés restaurarlos desde "Papelera".` : `¿Mover ${ids.length} registro${ids.length === 1 ? "" : "s"} a la papelera?\n\nPodés restaurar${ids.length === 1 ? "lo" : "los"} desde "Papelera".`)) return;
+  regLogsAPapelera(ids);
+  _regSelMode = false; _regSel.clear();
+  regRefreshAfterLogs();
+}
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && _regSelMode && !document.getElementById("rutModalBg")){ _regSelMode = false; _regSel.clear(); regSelRepaintAll(); } });
+
+function regPapeleraModal(){
+  rutModal(`<div id="regPapBox"></div>`, ()=>regPapeleraRender());
+}
+function regPapeleraRender(){
+  const box = document.getElementById("regPapBox"); if(!box) return;
+  const pap = regPapelera().slice().sort((a,b)=>String(b.eliminadoEn || "").localeCompare(String(a.eliminadoEn || "")));
+  const nombre = r=>({A:rutinaNombre("A"), B:rutinaNombre("B"), Descanso:"Descanso", Otro:"Otra actividad"}[r] || rutinaNombre(r) || r);
+  const cuando = iso=>{ const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("es-AR", { day:"2-digit", month:"2-digit", year:"numeric" }); };
+  box.innerHTML = `<h3>🗑 Papelera de registros <span class="rut-chip">${pap.length}</span></h3>
+    <p class="rut-hint">Los registros eliminados quedan acá hasta que los restaures o los borres definitivamente.</p>
+    ${pap.length ? `<div class="reg-pap-list">${pap.map(l=>`<div class="reg-pap-row"><div class="reg-pap-main"><b>${escapeHtml(l.dateFormatted || l.date || "")}</b> · ${escapeHtml(nombre(l.routine))}<div class="reg-pap-sub">Eliminado el ${cuando(l.eliminadoEn)}${l.notas ? " · " + escapeHtml(String(l.notas).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,60)) : ""}</div></div>
+      <button type="button" onclick="regPapeleraRestaurar('${l.id}')">Restaurar</button>
+      <button type="button" class="danger" onclick="regPapeleraBorrar('${l.id}')">Eliminar definitivamente</button></div>`).join("")}</div>` : `<div class="rut-empty">La papelera está vacía.</div>`}
+    <div class="rut-modal-act">${pap.length ? `<button type="button" onclick="regPapeleraRestaurar()">Restaurar todo</button><button type="button" class="danger" onclick="regPapeleraVaciar()">Vaciar papelera</button>` : ""}<button type="button" class="rut-primary" onclick="rutModalClose()">Cerrar</button></div>`;
+}
+function regPapeleraRestaurar(id){
+  const pap = regPapelera(), ids = id ? [id] : pap.map(l=>l.id);
+  const back = pap.filter(l=>ids.includes(l.id));
+  if(!back.length) return;
+  back.forEach(l=>{ const c = JSON.parse(JSON.stringify(l)); delete c.eliminadoEn; if(!STATE.logs.daily.some(x=>x.id === c.id)) STATE.logs.daily.push(c); });
+  STATE.logs.papelera = pap.filter(l=>!ids.includes(l.id));
+  STATE.logs.daily.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  regRefreshAfterLogs(); regPapeleraRender();
+}
+function regPapeleraBorrar(id){
+  if(!confirm("¿Eliminar este registro de forma definitiva? No se puede restaurar.")) return;
+  STATE.logs.papelera = regPapelera().filter(l=>l.id !== id);
+  regRefreshAfterLogs(); regPapeleraRender();
+}
+function regPapeleraVaciar(){
+  const n = regPapelera().length; if(!n) return;
+  if(!confirm(`¿Eliminar de forma definitiva ${n} registro${n === 1 ? "" : "s"} de la papelera? No se pueden restaurar.`)) return;
+  STATE.logs.papelera = [];
+  regRefreshAfterLogs(); regPapeleraRender();
+}
+
 
 // ============================================================
 // CONCLUSIONES SEMANALES
 // ============================================================
+function excesoResumenHtml(){   // Y-3: exceso de sueño cruzado con la energía y la fatiga del mismo día
+  const logs = STATE.logs.daily, con = logs.filter(l=>l.exceso), sin = logs.filter(l=>!l.exceso);
+  if(!con.length) return "";
+  const prom = (arr, f)=>{ const v = arr.map(f).filter(x=>x != null && !isNaN(x)); return v.length ? v.reduce((a, b)=>a + b, 0) / v.length : null; };
+  const fx = n=>n == null ? "—" : n.toFixed(1);
+  const en = l=>l.energia ? parseInt(l.energia, 10) : null, fa = l=>fatigaHas(l.fatiga) ? parseInt(l.fatiga, 10) : null;
+  const camaProm = prom(con, l=>excesoHoras(l.exceso.cama)), calProm = prom(con, l=>l.exceso.calidad ? parseInt(l.exceso.calidad, 10) : null);
+  return `<h3 class="exc-h">Exceso de sueño</h3>
+    <div class="week-stat-row">
+      <div class="week-stat"><div class="num">${con.length}</div><div class="lbl">Días con exceso</div></div>
+      <div class="week-stat"><div class="num">${camaProm == null ? "—" : fx(camaProm) + " h"}</div><div class="lbl">En cama (promedio)</div></div>
+      <div class="week-stat"><div class="num">${fx(calProm)}</div><div class="lbl">Calidad (promedio)</div></div>
+    </div>
+    <table class="exc-tabla"><thead><tr><th></th><th>Con exceso (${con.length})</th><th>Sin exceso (${sin.length})</th></tr></thead><tbody>
+      <tr><td>Energía (1-5)</td><td>${fx(prom(con, en))}</td><td>${fx(prom(sin, en))}</td></tr>
+      <tr><td>Fatiga (0-5)</td><td>${fx(prom(con, fa))}</td><td>${fx(prom(sin, fa))}</td></tr>
+    </tbody></table>`;
+}
 function renderSemanal(){
   const container = document.getElementById("view-semanal");
   const totalLogs = STATE.logs.daily.length;
@@ -9746,6 +10292,7 @@ function renderSemanal(){
         <div class="week-stat"><div class="num">${avgEnergia}</div><div class="lbl">Energía promedio</div></div>
         <div class="week-stat"><div class="num">${avgFatiga}</div><div class="lbl">Fatiga promedio</div></div>
       </div>
+      ${excesoResumenHtml()}
       <p style="font-size:12.5px; color:var(--text-dim)">Este resumen se calcula solo con los datos que cargaste en "Registro diario". Cargá registros seguido para que sea útil.</p>
     </div>
   </div>
@@ -9837,6 +10384,172 @@ function compressImage(file, maxWidth, quality){
   });
 }
 
+// ============================================================
+// Y-1: "Mi yo del futuro" — galería de imágenes y videos aspiracionales en el Muro
+// Los archivos viven en una carpeta de Google Drive (sin tope de tamaño, subida reanudable);
+// en STATE.muro.futuro solo queda el dato de cada elemento + una miniatura chica.
+// ============================================================
+const FUTURO_CARPETA = "Bitácora - Yo del futuro";
+const FUTURO_CHUNK = 8 * 1024 * 1024;   // múltiplo de 256 KiB, como exige Drive
+const FUTURO_VIS = { privado:{ ico:"🔒", n:"Privado" }, seguidores:{ ico:"👥", n:"Solo seguidores" }, publico:{ ico:"🌐", n:"Público" } };
+let _futuroFolderId = null, _futuroUp = [], _futuroView = -1;
+const _futuroBlobs = {};   // driveId -> objectURL (caché de la sesión)
+function futuroList(){ if(!STATE.muro) STATE.muro = {cover:null, avatar:null, coverAspect:null}; if(!Array.isArray(STATE.muro.futuro)) STATE.muro.futuro = []; return STATE.muro.futuro; }
+function futuroFmtSize(b){ return b >= 1073741824 ? (b / 1073741824).toFixed(2) + " GB" : (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"); }
+async function futuroFolder(){
+  if(_futuroFolderId) return _futuroFolderId;
+  const q = encodeURIComponent(`name='${FUTURO_CARPETA}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  let res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`, { headers: driveAuthHeaders() });
+  if(!res.ok) throw new Error("No se pudo buscar la carpeta en Drive (" + res.status + ")");
+  const d = await res.json();
+  if(d.files && d.files.length){ _futuroFolderId = d.files[0].id; return _futuroFolderId; }
+  res = await fetch("https://www.googleapis.com/drive/v3/files?fields=id", { method:"POST", headers: { ...driveAuthHeaders(), "Content-Type":"application/json" },
+    body: JSON.stringify({ name: FUTURO_CARPETA, mimeType:"application/vnd.google-apps.folder" }) });
+  if(!res.ok) throw new Error("No se pudo crear la carpeta en Drive (" + res.status + ")");
+  _futuroFolderId = (await res.json()).id; return _futuroFolderId;
+}
+async function futuroSubir(file, folderId, onProgress){
+  const init = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink", { method:"POST",
+    headers: { ...driveAuthHeaders(), "Content-Type":"application/json; charset=UTF-8", "X-Upload-Content-Type": file.type || "application/octet-stream", "X-Upload-Content-Length": String(file.size) },
+    body: JSON.stringify({ name: file.name, parents: [folderId], mimeType: file.type || "application/octet-stream" }) });
+  if(!init.ok) throw new Error("Drive rechazó la subida (" + init.status + ")");
+  const url = init.headers.get("Location"); if(!url) throw new Error("Drive no devolvió la sesión de subida");
+  if(file.size === 0) throw new Error("El archivo está vacío");
+  let pos = 0;
+  while(pos < file.size){
+    const end = Math.min(pos + FUTURO_CHUNK, file.size), blob = file.slice(pos, end);
+    let res = null, fallo = null;
+    for(let intento = 0; intento < 4; intento++){
+      try{
+        res = await fetch(url, { method:"PUT", headers: { "Content-Range": `bytes ${pos}-${end - 1}/${file.size}` }, body: blob });
+        if(res.status === 308 || res.ok){ fallo = null; break; }
+        fallo = new Error("Falló la subida (" + res.status + ")");
+      }catch(e){ fallo = e; }
+      await new Promise(r=>setTimeout(r, 800 * (intento + 1)));
+    }
+    if(fallo) throw fallo;
+    pos = end; if(onProgress) onProgress(pos / file.size);
+    if(res.ok){ const d = await res.json(); return { id: d.id, webViewLink: d.webViewLink || "" }; }
+  }
+  throw new Error("La subida no se completó");
+}
+function futuroMiniatura(file){   // miniatura JPEG chica (data URL) para la cuadrícula; null si el navegador no puede leer el archivo
+  return new Promise(resolve=>{
+    const esVideo = file.type.startsWith("video/"), u = URL.createObjectURL(file), done = v=>{ URL.revokeObjectURL(u); resolve(v); };
+    const dibujar = (el, w, h)=>{ try{ const k = 320 / Math.max(w, h, 1), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * Math.min(1, k))); c.height = Math.max(1, Math.round(h * Math.min(1, k)));
+      c.getContext("2d").drawImage(el, 0, 0, c.width, c.height); done({ thumb: c.toDataURL("image/jpeg", 0.72), w, h }); }catch(e){ done(null); } };
+    if(esVideo){ const v = document.createElement("video"); v.muted = true; v.preload = "metadata"; v.playsInline = true;
+      v.onloadeddata = ()=>{ try{ v.currentTime = Math.min(0.5, (v.duration || 1) / 2); }catch(e){ dibujar(v, v.videoWidth, v.videoHeight); } };
+      v.onseeked = ()=>dibujar(v, v.videoWidth, v.videoHeight); v.onerror = ()=>done(null); setTimeout(()=>done(null), 15000); v.src = u; }
+    else{ const im = new Image(); im.onload = ()=>dibujar(im, im.naturalWidth, im.naturalHeight); im.onerror = ()=>done(null); im.src = u; }
+  });
+}
+async function futuroAgregar(files){
+  files = Array.from(files || []).filter(f=>/^(image|video)\//.test(f.type));
+  if(!files.length){ alert("Elegí imágenes o videos."); return; }
+  if(!(await ensureDriveToken())){ alert("Para guardar en tu Google Drive primero conectá Drive en Ajustes (menú ⋮ → Cuenta / Google Drive)."); return; }
+  let folder; try{ folder = await futuroFolder(); }catch(e){ alert(e.message); return; }
+  for(const file of files){
+    const up = { key: Math.random().toString(36).slice(2), nombre: file.name, pct: 0, error: "" }; _futuroUp.push(up); futuroRender();
+    try{
+      if(!driveHasValidToken() && !(await ensureDriveToken())) throw new Error("Se perdió la conexión con Drive");
+      const mini = await futuroMiniatura(file);
+      const r = await futuroSubir(file, folder, f=>{ up.pct = Math.round(f * 100); futuroRender(); });
+      futuroList().unshift({ id: "fu_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), driveId: r.id, webViewLink: r.webViewLink, tipo: file.type.startsWith("video/") ? "video" : "image",
+        mime: file.type, nombre: file.name, titulo: "", tam: file.size, fecha: localISODate(new Date()), visibilidad: "privado", thumb: mini ? mini.thumb : "", w: mini ? mini.w : 0, h: mini ? mini.h : 0 });
+      _futuroUp = _futuroUp.filter(x=>x !== up); saveState();
+    }catch(e){ up.error = (e && e.message) || "Error"; up.pct = 0; }
+    futuroRender();
+  }
+}
+function futuroRender(){
+  const box = document.getElementById("muroFuturoPanel"); if(!box) return;
+  const lst = futuroList();
+  const ups = _futuroUp.map(u=>`<div class="futuro-tile futuro-up${u.error ? " err" : ""}"><div class="futuro-up-n">${escapeHtml(u.nombre)}</div>${u.error ? `<div class="futuro-up-e">${escapeHtml(u.error)}</div><button type="button" onclick="futuroQuitarUp('${u.key}')">Descartar</button>` : `<div class="tracker-progress-bar"><div class="tracker-progress-fill" style="width:${u.pct}%"></div></div><div class="futuro-up-p">Subiendo a Drive… ${u.pct}%</div>`}</div>`).join("");
+  const tiles = lst.map((it, i)=>`<button type="button" class="futuro-tile" onclick="futuroAbrir(${i})" title="${escapeHtml(it.titulo || it.nombre)}">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy">` : `<span class="futuro-ph">${it.tipo === "video" ? "🎬" : "🖼️"}</span>`}${it.tipo === "video" ? `<span class="futuro-badge">▶</span>` : ""}<span class="futuro-vis" title="${FUTURO_VIS[it.visibilidad] ? FUTURO_VIS[it.visibilidad].n : ""}">${(FUTURO_VIS[it.visibilidad] || FUTURO_VIS.privado).ico}</span></button>`).join("");
+  box.innerHTML = `<div class="panel-head"><h2>Mi yo del futuro</h2><span class="count">${lst.length}</span><button type="button" class="muro-btn futuro-add" onclick="document.getElementById('futuroFile').click()">＋ Agregar</button><input type="file" id="futuroFile" accept="image/*,video/*" multiple style="display:none" onchange="futuroAgregar(this.files); this.value=''"></div>
+    <div class="panel-body"><p class="rut-hint" style="margin-top:0">Imágenes y videos que te muestran como querés llegar a ser. Se guardan en la carpeta «${FUTURO_CARPETA}» de tu Google Drive, sin límite de tamaño.</p>
+    ${(lst.length || _futuroUp.length) ? `<div class="futuro-grid">${ups}${tiles}</div>` : `<div class="rut-empty">Todavía no agregaste nada. Tocá «＋ Agregar» para subir tu primera imagen o video.</div>`}</div>`;
+}
+function futuroQuitarUp(key){ _futuroUp = _futuroUp.filter(u=>u.key !== key); futuroRender(); }
+async function futuroBlobUrl(it, onProgress){
+  if(_futuroBlobs[it.driveId]) return _futuroBlobs[it.driveId];
+  if(!(await ensureDriveToken())) throw new Error("Conectá Drive para ver el archivo completo.");
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${it.driveId}?alt=media`, { headers: driveAuthHeaders() });
+  if(!res.ok) throw new Error("No se pudo descargar el archivo de Drive (" + res.status + ")");
+  const total = Number(res.headers.get("Content-Length")) || it.tam || 0;
+  if(res.body && res.body.getReader && total){
+    const rd = res.body.getReader(), parts = []; let got = 0;
+    for(;;){ const { done, value } = await rd.read(); if(done) break; parts.push(value); got += value.length; if(onProgress) onProgress(Math.min(1, got / total)); }
+    _futuroBlobs[it.driveId] = URL.createObjectURL(new Blob(parts, { type: it.mime || "" }));
+  }else{ _futuroBlobs[it.driveId] = URL.createObjectURL(await res.blob()); }
+  return _futuroBlobs[it.driveId];
+}
+function futuroAbrir(i){
+  const lst = futuroList(); if(i < 0 || i >= lst.length) return; futuroParar(); _futuroView = i;
+  let bg = document.getElementById("futuroViewer");
+  if(!bg){ bg = document.createElement("div"); bg.id = "futuroViewer"; bg.className = "futuro-viewer"; document.body.appendChild(bg);
+    bg.addEventListener("mousedown", e=>{ if(e.target === bg) futuroCerrar(); }); }
+  const it = lst[i];
+  bg.innerHTML = `<button type="button" class="futuro-x" onclick="futuroCerrar()" aria-label="Cerrar">✕</button>
+    ${i > 0 ? `<button type="button" class="futuro-nav prev" onclick="futuroAbrir(${i - 1})" aria-label="Anterior">‹</button>` : ""}${i < lst.length - 1 ? `<button type="button" class="futuro-nav next" onclick="futuroAbrir(${i + 1})" aria-label="Siguiente">›</button>` : ""}
+    <div class="futuro-stage" id="futuroStage"><div class="futuro-load" id="futuroLoad">${it.thumb ? `<img src="${it.thumb}" alt="" class="futuro-prev">` : ""}<div class="futuro-load-t" id="futuroLoadT">Cargando desde Drive…</div></div></div>
+    <div class="futuro-info"><input type="text" id="futuroTitulo" maxlength="120" placeholder="Título (opcional)" value="${escapeHtml(it.titulo || "")}" onchange="futuroEditar('titulo', this.value)">
+      <div class="futuro-row"><select id="futuroVis" onchange="futuroEditar('visibilidad', this.value)">${Object.keys(FUTURO_VIS).map(k=>`<option value="${k}"${(it.visibilidad || "privado") === k ? " selected" : ""}>${FUTURO_VIS[k].ico} ${FUTURO_VIS[k].n}</option>`).join("")}</select>
+        <span class="futuro-meta">${escapeHtml(it.nombre)} · ${futuroFmtSize(it.tam || 0)} · ${dateIsoToText(it.fecha || "")}</span>
+        ${(it.webViewLink && it.tipo !== "video") ? `<a class="muro-btn" href="${escapeHtml(it.webViewLink)}" target="_blank" rel="noopener">Abrir en Drive</a>` : ""}
+        <button type="button" class="muro-btn muro-btn-danger" onclick="futuroEliminar()">Eliminar</button></div>
+      <div class="futuro-vishint">La visibilidad se guarda ahora y regirá cuando exista la red social.</div></div>`;
+  if(it.tipo === "video"){ futuroVideo(i); return; }
+  futuroCargar(i);
+}
+function futuroParar(){ const v = document.querySelector("#futuroViewer video"); if(v){ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} } }
+function futuroVideoUrl(it){ return `https://www.googleapis.com/drive/v3/files/${it.driveId}?alt=media&access_token=${encodeURIComponent(driveAccessToken)}`; }
+// Los videos se reproducen en streaming directo desde Drive: no se descargan al dispositivo ni se abren en Drive
+async function futuroVideo(i){
+  const it = futuroList()[i]; if(!it) return;
+  const msg = t=>{ const el = document.getElementById("futuroLoadT") || document.getElementById("futuroStage"); if(el) el.textContent = t; };
+  if(!(await ensureDriveToken())){ msg("Conectá Drive para ver el video."); return; }
+  const st = document.getElementById("futuroStage"); if(!st || _futuroView !== i) return;
+  const v = document.createElement("video");
+  v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = "metadata"; v.disablePictureInPicture = true;
+  v.setAttribute("controlsList", "nodownload noplaybackrate"); v.oncontextmenu = ()=>false; if(it.thumb) v.poster = it.thumb;
+  let reintento = false;
+  v.addEventListener("error", async ()=>{   // el token de Drive vence a la hora: se renueva y sigue desde donde estaba
+    if(reintento || _futuroView !== i){ if(_futuroView === i) st.textContent = "No se pudo reproducir el video."; return; }
+    reintento = true; const t0 = v.currentTime || 0; driveTokenExpiresAt = 0;
+    if(await ensureDriveToken()){ v.src = futuroVideoUrl(it); v.currentTime = t0; v.play().catch(()=>{}); } else st.textContent = "Conectá Drive para ver el video.";
+  });
+  v.src = futuroVideoUrl(it); st.innerHTML = ""; st.appendChild(v);
+}
+function futuroCargar(i){
+  const it = futuroList()[i]; if(!it) return;
+  const t0 = document.getElementById("futuroLoadT"); if(t0) t0.textContent = "Cargando desde Drive…";
+  futuroBlobUrl(it, f=>{ const t = document.getElementById("futuroLoadT"); if(t && _futuroView === i) t.textContent = "Descargando… " + Math.round(f * 100) + "%"; }).then(u=>{
+    if(_futuroView !== i) return; const st = document.getElementById("futuroStage"); if(!st) return;
+    st.innerHTML = it.tipo === "video" ? `<video src="${u}" controls autoplay playsinline></video>` : `<img src="${u}" alt="${escapeHtml(it.titulo || it.nombre)}">`;
+  }).catch(e=>{ const t = document.getElementById("futuroLoadT"); if(t && _futuroView === i) t.textContent = e.message || "No se pudo cargar."; });
+}
+function futuroCerrar(){ futuroParar(); _futuroView = -1; const bg = document.getElementById("futuroViewer"); if(bg) bg.remove(); }
+function futuroEditar(campo, valor){
+  const it = futuroList()[_futuroView]; if(!it) return;
+  if(campo === "visibilidad" && !FUTURO_VIS[valor]) return;
+  it[campo] = campo === "titulo" ? String(valor).trim() : valor; saveState(); futuroRender();
+}
+async function futuroEliminar(){
+  const lst = futuroList(), it = lst[_futuroView]; if(!it) return;
+  if(!confirm("¿Eliminar este elemento? También se manda a la papelera de tu Google Drive.")) return;
+  lst.splice(_futuroView, 1); if(_futuroBlobs[it.driveId]){ URL.revokeObjectURL(_futuroBlobs[it.driveId]); delete _futuroBlobs[it.driveId]; }
+  saveState(); futuroCerrar(); futuroRender();
+  try{ if(await ensureDriveToken()) await fetch(`https://www.googleapis.com/drive/v3/files/${it.driveId}`, { method:"PATCH", headers: { ...driveAuthHeaders(), "Content-Type":"application/json" }, body: JSON.stringify({ trashed: true }) }); }catch(e){}
+}
+document.addEventListener("keydown", function(e){
+  if(_futuroView < 0 || !document.getElementById("futuroViewer")) return;
+  if(e.key === "Escape"){ if(e.target && e.target.blur && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) e.target.blur(); futuroCerrar(); return; }
+  if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(e.key === "ArrowLeft") futuroAbrir(_futuroView - 1); else if(e.key === "ArrowRight") futuroAbrir(_futuroView + 1);
+});
+
 function renderMuro(){
   const m = STATE.muro || {cover:null, avatar:null, coverAspect:null};
   const container = document.getElementById("view-muro");
@@ -9870,6 +10583,7 @@ function renderMuro(){
       <div class="muro-links-row" id="muroLinksRow"></div>
     </div>
   </div>
+  <div class="panel" id="muroFuturoPanel"></div>
   <div class="muro-modal" id="muroModal">
     <img id="muroModalImg" src="" alt="Portada completa">
     <video id="muroModalVideo" src="" controls autoplay loop style="display:none; max-width:92vw; max-height:88vh;"></video>
@@ -9981,6 +10695,7 @@ function renderMuro(){
     const vidEl = document.getElementById("muroModalVideo");
     if(vidEl) vidEl.pause();
   });
+  futuroRender();
 }
 
 // ============================================================
@@ -10008,7 +10723,7 @@ function restoreInitialScroll(view, y){
 }
 let _currentView = "rutinaA";         // se corrige al arrancar con STATE.ui.vista
 const VISTAS_VALIDAS = ["muro","rutinaA","rutinaB","rutinas","calentamiento","tecnica","biblioteca","anatomia","registro","semanal"];
-function vistaValida(v){ return VISTAS_VALIDAS.includes(v) || (rutinaKeyFromView(v) !== null && !!rutinaGet(v)); }
+function vistaValida(v){ const id = rutinaIdDeVista(v); if(id !== null && rutinaEliminada(id)) return false; return VISTAS_VALIDAS.includes(v) || (rutinaKeyFromView(v) !== null && !!rutinaGet(v)); }
 
 function ensureUiState(){
   if(!STATE.ui || typeof STATE.ui !== "object") STATE.ui = {};
@@ -10114,7 +10829,7 @@ function showView(viewKey){
   if(viewKey === "estandar") viewKey = "biblioteca"; // N-1: la pestaña "Estándar de repeticiones" pasó a la Biblioteca
   setTimeout(psUpdateFloating, 80); setTimeout(psUpdateFloating, 450); // P-1
   rutinasSyncTabs();
-  if(!vistaValida(viewKey)) viewKey = "rutinaA";
+  if(!vistaValida(viewKey)) viewKey = vistaInicial();
   if(regLeaveGuard(viewKey)) return;
   if(_currentView){
     _scrollPositions[_currentView] = window.scrollY;
@@ -10126,6 +10841,7 @@ function showView(viewKey){
   document.querySelector(`.tab-btn[data-view="${viewKey}"]`).classList.add('active');
   try{ document.querySelector(`.tab-btn[data-view="${viewKey}"]`).scrollIntoView({ block:'nearest', inline:'nearest' }); }catch(e){}
   _currentView = viewKey;
+  try{ tabsInactiveApply(); }catch(e){}   // V-6
   closeLkPop(); setTimeout(lkRefreshCounts, 0);
   try{ dockUpdate(); }catch(e){}
   try{ anatSync(); setTimeout(anatTrack, 120); }catch(e){}
@@ -10987,7 +11703,7 @@ function anatPaint(root, auto){
   } else body.innerHTML = `<p class="anat-none">Tocá un músculo del dibujo o de la lista para ver su información.</p>`;
   if(root.dataset.mode === "tab"){
     const lst = root.querySelector(".anat-exlist"); let h = "";
-    ["rutinaA","rutinaB"].forEach(r=>{ const arr = (STATE[r] && STATE[r].exercises) || []; h += `<div class="anat-exgrp">${r === "rutinaA" ? rutinaNombre("A") : rutinaNombre("B")}</div>`;
+    ["rutinaA","rutinaB"].filter(r=>!rutinaEliminada(rutinaIdDeVista(r))).forEach(r=>{ const arr = (STATE[r] && STATE[r].exercises) || []; h += `<div class="anat-exgrp">${r === "rutinaA" ? rutinaNombre("A") : rutinaNombre("B")}</div>`;
       arr.forEach((ex, i)=>{ h += `<button type="button" class="anat-exbtn ${act && act.r === r && act.idx === i ? "on" : ""}" data-ex="${r}:${i}">${escapeHtml(ex.nombre || "Sin nombre")}</button>`; }); });
     lst.innerHTML = h;
   }
@@ -11133,7 +11849,7 @@ function anatRenderTab(){
 }
 function anatInit(){
   anatState();
-  if(!ANAT.active){ const ex = (STATE.rutinaA && STATE.rutinaA.exercises) || []; if(ex.length) ANAT.active = { r:"rutinaA", idx:0 }; }
+  if(!ANAT.active && !rutinaEliminada("A")){ const ex = (STATE.rutinaA && STATE.rutinaA.exercises) || []; if(ex.length) ANAT.active = { r:"rutinaA", idx:0 }; }
   anatRenderTab(); anatInitUI(); anatSync();
 }
 function renderAnatSettingsSection(){
@@ -12609,6 +13325,163 @@ document.addEventListener("click", (e)=>{
 });
 
 // ============================================================
+// V-5: guía visual de reordenar pestañas + tutorial inicial (6 pasos)
+// El tutorial se muestra solo la primera vez que el usuario abre la app (sin cuenta);
+// después se vuelve a ver con "Ver tutorial" en Ajustes. btc_tutorial_done + STATE.settings.tutorialVisto
+// ============================================================
+const TUT_KEY = "btc_tutorial_done";
+function tutSeen(){
+  try{ if(localStorage.getItem(TUT_KEY)) return true; }catch(e){}
+  return !!(typeof STATE !== "undefined" && STATE && STATE.settings && STATE.settings.tutorialVisto);
+}
+function tutMarkSeen(){
+  try{ localStorage.setItem(TUT_KEY, "1"); }catch(e){}
+  try{ if(STATE){ ensureSettings(); if(!STATE.settings.tutorialVisto){ STATE.settings.tutorialVisto = true; saveState(); } } }catch(e){}
+}
+function tutDemoHtml(){
+  const names = [nl("Muro","Wall"), nl("Rutina A","Routine A"), nl("Rutina B","Routine B"), nl("Registro","Log"), nl("Biblioteca","Library")];
+  const cls = ["", "sh", "sh", "mv", ""];
+  return `<div class="tg-demo" aria-hidden="true">
+    <div class="tg-rows">${names.map((n,i)=>`<div class="tg-row ${cls[i]}"><span class="tg-grip">⋮⋮</span><span class="tg-name">${escapeHtml(n)}</span></div>`).join("")}</div>
+    <div class="tg-barlbl">${nl("Barra de pestañas","Tab bar")}</div>
+    <div class="tg-bar">${names.map((n,i)=>`<div class="tg-chip ${cls[i]}">${escapeHtml(n)}</div>`).join("")}</div>
+    <svg class="tg-cursor" viewBox="0 0 24 24" width="18" height="18"><path d="M5 3l14 8-6 1.8L10.5 19 5 3z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="tg-caps">
+    <div class="tg-cap c1">1 · ${nl("Ajustes ⋮ → Orden de las pestañas → Editar orden","Settings ⋮ → Tab order → Edit order")}</div>
+    <div class="tg-cap c2">2 · ${nl("Arrastrá la fila a su nuevo lugar (o usá ▲ ▼)","Drag the row to its new spot (or use ▲ ▼)")}</div>
+    <div class="tg-cap c3">3 · ${nl("La barra de arriba cambia al instante y se guarda en tu cuenta","The bar above changes instantly and is saved to your account")}</div>
+  </div>`;
+}
+const TUT_STEPS = [
+  { sel:"#tabs", demo:true,
+    es:{ t:"Tus pestañas", p:"Arriba están las secciones de la app. Deslizá la barra para verlas todas y tocá una para entrar. Podés cambiarles el orden: así se hace." },
+    en:{ t:"Your tabs", p:"The app's sections are at the top. Slide the bar to see them all and tap one to enter. You can change their order: here's how." } },
+  { sel:'#tabs [data-view="registro"]',
+    es:{ t:"Registro diario", p:"Anotá cada sesión: la rutina realizada, la fatiga, el sueño, la alimentación y tus notas. La app también cuenta los días que pasaron sin entrenar." },
+    en:{ t:"Daily log", p:"Log every session: the routine you did, fatigue, sleep, food and your notes. The app also counts the days that went by without training." } },
+  { sel:'#tabs [data-view="rutinas"]',
+    es:{ t:"Rutinas", p:"Acá creás, editás y administrás tus rutinas." },
+    en:{ t:"Routines", p:"Here you create, edit and manage your routines." } },
+  { sel:'#tabs [data-view="biblioteca"]',
+    es:{ t:"Biblioteca", p:"Tu espacio de conocimiento: artículos, fuentes y notas propias que podés editar y conectar con links." },
+    en:{ t:"Library", p:"Your knowledge space: articles, sources and your own notes that you can edit and link together." } },
+  { sel:'#tabs [data-view="anatomia"]',
+    es:{ t:"Anatomía", p:"Un modelo del cuerpo que marca los músculos que trabaja cada ejercicio. Si la app se equivoca, lo corregís y lo recuerda." },
+    en:{ t:"Anatomy", p:"A body model that highlights the muscles each exercise works. If the app gets one wrong, fix it and it remembers." } },
+  { sel:"#mastheadMenuBtn",
+    es:{ t:"Ajustes", p:"Idioma, sonidos, notificaciones, orden de las pestañas y más. Desde acá también podés volver a ver este tutorial cuando quieras." },
+    en:{ t:"Settings", p:"Language, sounds, notifications, tab order and more. You can also watch this tutorial again from here whenever you like." } }
+];
+let _tut = null;
+function tutClose(markSeen){
+  const root = document.getElementById("tutRoot"); if(root) root.remove();
+  document.documentElement.classList.remove("tut-lock");
+  document.removeEventListener("keydown", tutKey, true);
+  window.removeEventListener("resize", tutPlace);
+  const was = _tut; _tut = null;
+  if(was && markSeen !== false && was.opts && was.opts.markSeen) tutMarkSeen();
+}
+function tutKey(e){
+  if(!_tut) return;
+  if(e.key === "Escape"){ e.preventDefault(); tutClose(); }
+  else if(e.key === "ArrowRight"){ e.preventDefault(); tutGo(1); }
+  else if(e.key === "ArrowLeft"){ e.preventDefault(); tutGo(-1); }
+}
+function tutGo(d){
+  if(!_tut) return;
+  const n = _tut.i + d;
+  if(n >= _tut.steps.length){ tutClose(); return; }
+  tutShow(Math.max(0, n));
+}
+function tutCenterTab(el){
+  try{
+    const nav = document.getElementById("tabs");
+    if(!nav || !nav.contains(el) || el === nav) return;
+    const nr = nav.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if(r.left < nr.left + 30 || r.right > nr.right - 30) nav.scrollLeft += (r.left + r.width / 2) - (nr.left + nr.width / 2);
+  }catch(e){}
+}
+function tutShow(i){
+  if(!_tut) return;
+  _tut.i = i;
+  const s = _tut.steps[i], L = s[nlang()] || s.es, n = _tut.steps.length, last = i === n - 1, guide = !!_tut.opts.guide;
+  const root = document.getElementById("tutRoot"), b = root.querySelector(".tut-bubble");
+  const target = s.sel ? document.querySelector(s.sel) : null;
+  if(target) tutCenterTab(target);
+  const actions = guide
+    ? `<button type="button" class="tut-btn ghost" onclick="tutClose()">${nl("Cerrar","Close")}</button>
+       <button type="button" class="tut-btn" onclick="tutClose(); tabsOrderOpen();">${nl("Abrir Ordenar pestañas","Open Reorder tabs")}</button>`
+    : `<button type="button" class="tut-btn ghost" onclick="tutClose()">${nl("Omitir","Skip")}</button>
+       <span class="tut-sp"></span>
+       ${i > 0 ? `<button type="button" class="tut-btn ghost" onclick="tutGo(-1)">${nl("Atrás","Back")}</button>` : ""}
+       <button type="button" class="tut-btn" onclick="tutGo(1)">${last ? nl("Listo","Done") : nl("Siguiente","Next")}</button>`;
+  b.innerHTML = `<div class="tut-arrow"></div>
+    ${guide ? "" : `<div class="tut-count">${nl("Paso","Step")} ${i + 1} ${nl("de","of")} ${n}</div>`}
+    <h4>${escapeHtml(L.t)}</h4><p>${escapeHtml(L.p)}</p>
+    ${s.demo ? tutDemoHtml() : ""}
+    ${guide ? "" : `<div class="tut-dots">${_tut.steps.map((_,k)=>`<span class="${k === i ? "on" : ""}"></span>`).join("")}</div>`}
+    <div class="tut-actions">${actions}</div>`;
+  setTimeout(tutPlace, 40);
+  setTimeout(tutPlace, 260);
+}
+function tutPlace(){
+  if(!_tut) return;
+  const root = document.getElementById("tutRoot"); if(!root) return;
+  const s = _tut.steps[_tut.i], b = root.querySelector(".tut-bubble"), spot = root.querySelector(".tut-spot");
+  const target = s.sel ? document.querySelector(s.sel) : null;
+  const vw = window.innerWidth, vh = window.innerHeight, bw = Math.min(360, vw - 24);
+  b.style.width = bw + "px";
+  const bh = b.offsetHeight;
+  if(!target){
+    spot.style.display = "none";
+    b.style.left = Math.max(12, (vw - bw) / 2) + "px"; b.style.top = Math.max(12, (vh - bh) / 2) + "px";
+    b.classList.remove("above"); b.querySelector(".tut-arrow").style.display = "none";
+    return;
+  }
+  const r = target.getBoundingClientRect(), pad = 5;
+  spot.style.display = "";
+  spot.style.left = (r.left - pad) + "px"; spot.style.top = (r.top - pad) + "px";
+  spot.style.width = (r.width + pad * 2) + "px"; spot.style.height = (r.height + pad * 2) + "px";
+  let left = r.left + r.width / 2 - bw / 2;
+  left = Math.max(12, Math.min(vw - bw - 12, left));
+  let top = r.bottom + pad + 14, above = false;
+  if(top + bh > vh - 8 && r.top - pad - 14 - bh > 8){ top = r.top - pad - 14 - bh; above = true; }
+  b.style.left = left + "px"; b.style.top = Math.max(8, top) + "px";
+  b.classList.toggle("above", above);
+  const ar = b.querySelector(".tut-arrow"); ar.style.display = "";
+  const ax = Math.max(18, Math.min(bw - 18, r.left + r.width / 2 - left));
+  ar.style.left = ax + "px";
+}
+function tutRun(steps, opts){
+  tutClose(false);
+  try{ closeSettingsModal(); }catch(e){}
+  try{ rutModalClose(); }catch(e){}
+  window.scrollTo(0, 0);
+  _tut = { steps, i:0, opts: opts || {} };
+  const root = document.createElement("div");
+  root.id = "tutRoot"; root.className = "tut-root"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", nl("Tutorial","Tutorial"));
+  root.innerHTML = `<div class="tut-block"></div><div class="tut-spot"></div><div class="tut-bubble"></div>`;
+  document.body.appendChild(root);
+  document.documentElement.classList.add("tut-lock");
+  document.addEventListener("keydown", tutKey, true);
+  window.addEventListener("resize", tutPlace);
+  tutShow(0);
+}
+function tutStart(){ tutRun(TUT_STEPS, { markSeen:true }); }
+function tabsGuideStart(){ tutRun([ Object.assign({}, TUT_STEPS[0], { es:{ t:"Cómo reordenar las pestañas", p:"Mirá la barra marcada arriba: es la que cambia. Así se hace:" }, en:{ t:"How to reorder the tabs", p:"Look at the highlighted bar above: that's the one that changes. Here's how:" } }) ], { guide:true }); }
+function renderTutorialSection(){
+  return `
+  <div class="settings-section">
+    <div class="settings-section-head"><h2>${_L("Tutorial", "Tutorial")}</h2></div>
+    <div class="settings-row"><span class="reg-gear-desc" style="max-width:250px">${_L("Un recorrido corto por las secciones principales de la app.", "A short tour of the app's main sections.")}</span>
+      <button type="button" class="reg-reset-btn" onclick="tutStart()">${_L("Ver tutorial", "Watch tutorial")}</button></div>
+    <div class="settings-row"><span class="reg-gear-desc" style="max-width:250px">${_L("Animación de cómo cambiar el orden de las pestañas.", "Animation of how to change the tab order.")}</span>
+      <button type="button" class="reg-reset-btn" onclick="tabsGuideStart()">${_L("Ver cómo reordenar", "See how to reorder")}</button></div>
+  </div>`;
+}
+
+// ============================================================
 // CARRUSEL DE BIENVENIDA: se muestra una sola vez, al abrir/instalar la app.
 // Explica que los datos quedan en el dispositivo (sin servidor externo),
 // que es opcional y que existe la opción del servidor (Google Drive).
@@ -12663,6 +13536,7 @@ function onbClose(){
   try{ localStorage.setItem(ONB_KEY, "1"); }catch(e){}
   const ov = document.getElementById("onbOverlay");
   if(ov) ov.classList.remove("open");
+  setTimeout(()=>{ try{ if(!tutSeen()) tutStart(); }catch(e){} }, 400);   // V-5: tutorial solo la primera vez
 }
 function openOnboarding(){
   let ov = document.getElementById("onbOverlay");
@@ -12746,7 +13620,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   // Volver a la pestaña y al punto de scroll donde se cerró la app por última vez
   {
     const ui = ensureUiState();
-    const vista = ui.vista === "estandar" ? "biblioteca" : (vistaValida(ui.vista) ? ui.vista : "rutinaA");
+    const vista = ui.vista === "estandar" ? "biblioteca" : (vistaValida(ui.vista) ? ui.vista : vistaInicial());
     // Q-11: se lee la posición guardada ANTES de showView; antes, con _currentView ya puesto, showView
     // guardaba el scroll actual (0 al abrir la app de cero) encima del valor guardado y se perdía.
     const savedY = Math.round((ui.scroll && ui.scroll[vista]) || 0);
@@ -12754,7 +13628,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
     showView(vista);
     restoreInitialScroll(vista, savedY);
   }
-  updateAddExFab(_currentView || "rutinaA");
+  updateAddExFab(_currentView || vistaInicial());
   updateMastheadVolumeUI();
   initDriveAuth();
   checkExportReminderOnLoad();
