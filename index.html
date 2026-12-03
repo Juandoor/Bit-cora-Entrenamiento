@@ -2013,10 +2013,10 @@
   }
   .timer-fab.running .timer-fab-badge{ display:block; }
 
-  /* ===== Volumen general — cápsula vertical fija arriba de los FAB
-     (agregar ejercicio / timer), misma columna a la derecha. Usa un
-     <input type=range> horizontal rotado -90deg (técnica estándar
-     cross-browser para sliders verticales). ===== */
+  /* ===== Volumen general — cápsula vertical fija arriba de los FAB (agregar ejercicio / timer),
+     misma columna a la derecha. Usa un <input type=range> horizontal rotado -90deg (técnica estándar
+     cross-browser para sliders verticales). En celular (Z-1) vive dentro del encabezado, debajo del
+     botón de tres puntos (ver @media más abajo); en escritorio queda fija como siempre. ===== */
   .vol-fab{
     position: fixed; bottom: 152px; right: 22px; z-index: 58;
     width: 50px; height: 190px; border-radius: 25px;
@@ -2064,7 +2064,8 @@
   }
 
   @media (max-width: 640px){
-    .vol-fab{ bottom:132px; right:16px; width:46px; height:170px; border-radius:23px; }
+    .masthead-row{ padding-right:46px; }
+    .vol-fab{ position:absolute; bottom:auto; top:calc(100% + 8px); right:-5px; z-index:5; width:40px; height:170px; border-radius:20px; }
     .vol-fab-range{ width:128px; }
   }
 
@@ -2874,6 +2875,68 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .form-field .exc-top .exc-toggle{ display:inline-flex; flex-direction:row; align-items:center; gap:8px; margin:0; text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; color:var(--text); }
 .form-field .exc-top .exc-toggle input[type=checkbox]{ width:16px; height:16px; margin:0; padding:0; flex:0 0 auto; accent-color:var(--coral); }
 
+
+  /* ===== Z-1 / AB-1: celular — los tres botones flotantes de la izquierda (notificaciones, anatomía y
+     calculadora) viven dentro de un desplegable circular transparente de tres puntos. Se abren y se
+     cierran con un toque o deslizando el dedo hacia el centro / hacia el borde de la pantalla. ===== */
+  .fab-dots{ display:none; }
+  @media (max-width: 640px){
+    .fab-dots{
+      position:fixed; left:14px; bottom:56px; z-index:126; width:46px; height:46px; border-radius:50%;
+      display:grid; place-items:center; cursor:pointer; padding:0; color: var(--text);
+      background: rgba(30,43,37,0.34); border:1px solid rgba(255,255,255,0.16);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      touch-action:none; -webkit-tap-highlight-color: transparent;
+      transition: background .2s, box-shadow .2s;
+    }
+    .fab-dots svg{ width:22px; height:22px; transition: transform .25s ease; }
+    body.fabs-open .fab-dots{ background: rgba(30,43,37,0.62); }
+    body.fabs-open .fab-dots svg{ transform: rotate(90deg); }
+    .fab-dots.has-notif::after{
+      content:""; position:absolute; top:3px; right:3px; width:11px; height:11px; border-radius:50%;
+      background: var(--coral); border:2px solid rgba(16,26,22,0.9);
+    }
+    body.fabs-open .fab-dots.has-notif::after{ display:none; }
+    .notif-center, .anat-fab, .calc-fab{
+      touch-action: pan-y;
+      transition: transform .25s ease, opacity .2s ease, bottom .2s;
+    }
+    .notif-center{ left:14px; bottom:112px; }
+    .anat-fab{ bottom:168px; }
+    .calc-fab{ bottom:224px; }
+    .anat-panel{ bottom:226px; max-height:min(calc(100vh - 250px), 620px); }
+    body:not(.fabs-open) .notif-center,
+    body:not(.fabs-open) .anat-fab,
+    body:not(.fabs-open) .calc-fab{ opacity:0; transform: translateX(-76px); pointer-events:none; }
+  }
+  @media print{ .fab-dots{ display:none !important; } }
+
+  /* Z-2: en celular los botones de la portada del Muro son redondos y solo con ícono (el texto queda como nombre accesible y tooltip), para no pisar la foto de perfil */
+  .muro-cover-actions .mb-i{ display:none; }
+  @media (max-width: 640px){
+    .muro-cover-actions{ gap:8px; }
+    .muro-cover-actions .muro-btn{ width:40px; height:40px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; }
+    .muro-cover-actions .mb-t{ display:none; }
+    .muro-cover-actions .mb-i{ display:block; width:20px; height:20px; }
+  }
+
+.tabs-order-row{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.tabs-order-row.touch-drag{ opacity:.96; z-index:3; border-color:var(--teal, #2DD4BF); box-shadow:0 10px 24px rgba(0,0,0,.5); background:var(--surface-2, var(--surface-3)); transition:none; }
+
+/* AB-3: varias rutinas por día (Ajustes → Registro diario → Avanzado) */
+.dia-multi{ align-items:flex-start; }
+.dia-multi-col{ display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+.dia-multi-row{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.dia-multi-del{ background:transparent; border:1px solid var(--line-soft); color:var(--text-dim, var(--text)); border-radius:8px; width:26px; height:26px; cursor:pointer; font-size:11px; line-height:1; }
+.dia-multi-del:hover{ border-color:var(--brick, #D14F3D); color:var(--brick, #D14F3D); }
+.dia-multi-add{ background:transparent; border:1px dashed var(--line-soft); color:var(--text); border-radius:8px; padding:4px 10px; cursor:pointer; font-size:12px; }
+.dia-multi-add:hover{ border-color:var(--teal, #2DD4BF); }
+
+/* AB-4: duración del ciclo en semanas o en días */
+.tracker-dur{ display:flex; gap:8px; align-items:center; }
+.tracker-dur input{ flex:1 1 90px; min-width:0; }
+.tracker-dur select{ background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:8px 10px; font-size:13px; }
 </style>
 </head>
 
@@ -2997,6 +3060,9 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 
 <div class="reg-toast" id="regToast" role="status" aria-live="polite" style="display:none"></div>
 <div class="notif-center" id="notifCenter"></div>
+<button type="button" class="fab-dots" id="fabDots" onclick="fabsToggle()" aria-label="Más botones: notificaciones, anatomía y calculadora" aria-expanded="false" title="Más botones (también deslizando hacia el centro)">
+  <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+</button>
 
 <div class="timer-modal-overlay" id="regDraftOverlay" style="z-index:250">
   <div class="timer-modal reg-draft-modal" id="regDraftModal"></div>
@@ -8092,6 +8158,16 @@ function dateTextOpenPicker(id){
 }
 
 // ---- W-1: Rachas = historial de ciclos archivados del Tracker de constancia ----
+// AB-4: la duración del ciclo se puede elegir en SEMANAS o en DÍAS (t.dias = total de días; t.semanas se conserva redondeado por compatibilidad)
+function trackerDurTxt(total){ total = Math.max(1, total | 0); return total % 7 === 0 ? (total / 7) + " semana" + (total === 7 ? "" : "s") : total + " día" + (total === 1 ? "" : "s"); }
+function trackerDurFieldHtml(t){
+  const total = t && t.days && t.days.length ? t.days.length : 0;
+  const enDias = !!total && total % 7 !== 0, val = !total ? 3 : (enDias ? total : total / 7);
+  return `<div class="form-field">
+          <label>Duración</label>
+          <div class="tracker-dur"><input type="number" id="trackerSemanas" min="1" value="${val}"><select id="trackerUnidad" aria-label="Unidad de la duración"><option value="semanas" ${enDias ? "" : "selected"}>semanas</option><option value="dias" ${enDias ? "selected" : ""}>días</option></select></div>
+        </div>`;
+}
 function trackerRachas(){ return (STATE.tracker && Array.isArray(STATE.tracker.rachas)) ? STATE.tracker.rachas : []; }
 function trackerRachaCrear(t){
   const days = (t.days || []).map(d=>({ date: d.date || "", status: d.status || null, hasLog: !!d.hasLog, comidaCal: d.comidaCal || null }));
@@ -8112,7 +8188,7 @@ function trackerRachasRender(){
     const weeks = []; for(let i = 0; i < r.days.length; i += 7) weeks.push(r.days.slice(i, i + 7));
     const grid = weeks.map((w, wi)=>`<div class="racha-week"><span class="racha-wl">S${wi + 1}</span>${w.map(d=>`<span class="racha-dot ${trackerStatusClass(d.status)}${d.hasLog ? " haslog" : ""}" title="${dateIsoToText(d.date)}${d.status ? " · " + escapeHtml(d.status === "Otro" ? "Otra actividad" : (d.status === "Descanso" ? "Descanso" : rutinaNombre(d.status))) : " · sin marcar"}"></span>`).join("")}</div>`).join("");
     return `<div class="racha-card"><div class="racha-head"><div><div class="racha-name">${escapeHtml(r.nombre)}</div>
-      <div class="reg-pap-sub">${dateIsoToText(r.startDate)} → ${dateIsoToText(r.endDate)} · ${r.semanas} semana${r.semanas === 1 ? "" : "s"} · archivado el ${dateIsoToText(r.archivadoEn)}</div></div>
+      <div class="reg-pap-sub">${dateIsoToText(r.startDate)} → ${dateIsoToText(r.endDate)} · ${trackerDurTxt(r.totalDias || (r.semanas || 1) * 7)} · archivado el ${dateIsoToText(r.archivadoEn)}</div></div>
       <div class="racha-pct">${r.pct}%</div></div>
       <div class="tracker-progress-bar"><div class="tracker-progress-fill" style="width:${r.pct}%"></div></div>
       <div class="racha-stats"><span>${r.marcados} de ${r.totalDias} días marcados</span><span>Actividad ${r.actividad}</span><span>Descanso ${r.descanso}</span><span>Otra actividad ${r.otro}</span><span>Con registro ${r.conRegistro}</span><span>Mejor racha ${r.mejorRacha} día${r.mejorRacha === 1 ? "" : "s"}</span></div>
@@ -8141,9 +8217,11 @@ function createOrUpdateTracker(){
     return;
   }
   const nombre = (nombreEl.value || "").trim() || "Ciclo de entrenamiento";
-  const semanas = Math.max(1, parseInt(semanasEl.value) || 1);
+  const unidadEl = document.getElementById("trackerUnidad");
+  const cant = Math.max(1, parseInt(semanasEl.value) || 1);
+  const totalDays = (unidadEl && unidadEl.value === "dias") ? cant : cant * 7;   // AB-4
+  const semanas = Math.max(1, Math.round(totalDays / 7));
   const startDate = startEl.value || localISODate();
-  const totalDays = semanas * 7;
 
   // Preserva marcas manuales (días sin registro de tarjeta) cuya fecha
   // vuelva a caer dentro del nuevo rango.
@@ -8169,7 +8247,7 @@ function createOrUpdateTracker(){
     }
   }
 
-  STATE.tracker = { nombre, semanas, startDate, days, rachas };
+  STATE.tracker = { nombre, semanas, dias: totalDays, startDate, days, rachas };
   syncTrackerFromLogs();
   saveState();
   renderRegistro();
@@ -8201,10 +8279,7 @@ function renderTrackerPanel(){
           <label>Nombre del registro</label>
           <input type="text" id="trackerNombre" placeholder="Ej: Ciclo Hipertrofia + Core">
         </div>
-        <div class="form-field">
-          <label>Duración (semanas)</label>
-          <input type="number" id="trackerSemanas" min="1" value="3">
-        </div>
+        ${trackerDurFieldHtml(null)}
         <div class="form-field">
           <label>Fecha de inicio</label>
           ${dateTextFieldHtml("trackerStart", localISODate())}
@@ -8250,7 +8325,7 @@ function renderTrackerPanel(){
       <div class="tracker-header-row">
         <div>
           <div class="tracker-title">${escapeHtml(t.nombre)}</div>
-          <div class="tracker-meta">${t.semanas} semana${t.semanas===1?"":"s"} · desde ${t.startDate}</div>
+          <div class="tracker-meta">${trackerDurTxt(t.days.length)} · desde ${t.startDate}</div>
         </div>
         <div class="tracker-pct-wrap">
           <div class="tracker-pct">${pct}%</div>
@@ -8266,16 +8341,13 @@ function renderTrackerPanel(){
       </div>
       <div class="tracker-weeks">${weeksHtml.join("")}</div>
       <details class="tracker-reconfig" style="margin-top:16px">
-        <summary>Reconfigurar tracker (nombre, semanas o fecha de inicio)</summary>
+        <summary>Reconfigurar tracker (nombre, duración o fecha de inicio)</summary>
         <div class="tracker-setup-grid form-grid" style="margin-top:10px">
           <div class="form-field">
             <label>Nombre del registro</label>
             <input type="text" id="trackerNombre" value="${escapeHtml(t.nombre)}">
           </div>
-          <div class="form-field">
-            <label>Duración (semanas)</label>
-            <input type="number" id="trackerSemanas" min="1" value="${t.semanas}">
-          </div>
+          ${trackerDurFieldHtml(t)}
           <div class="form-field">
             <label>Fecha de inicio</label>
             ${dateTextFieldHtml("trackerStart", t.startDate)}
@@ -9119,21 +9191,44 @@ function regCfg(){
   return Object.assign({}, r, {
     rutinaAuto: r.rutinaAuto !== false,
     rutinaPorDia: Object.assign({}, RUTINA_POR_DIA_DEFAULT, r.rutinaPorDia || {}),
-    rutinaPorDiaEf: (function(){   // V-6: lo que realmente rige; un día asignado a una rutina inactiva queda "sin asignar" (la configuración se conserva)
-      const m = Object.assign({}, RUTINA_POR_DIA_DEFAULT, r.rutinaPorDia || {});
-      Object.keys(m).forEach(k=>{ const v = m[k]; if(v && v !== "Descanso" && v !== "Otro" && !rutinaActiva(v)) m[k] = ""; });
-      return m;
+    rutinaPorDiaEf: (function(){   // V-6 + AB-3: lo que realmente rige = lista [{id, franja}] por día; las rutinas inactivas no cuentan (la configuración se conserva)
+      const m = Object.assign({}, RUTINA_POR_DIA_DEFAULT, r.rutinaPorDia || {}), o = {};
+      Object.keys(m).forEach(k=>{ o[k] = rutDiaEntradas(m[k]).filter(x=>x.id === "Descanso" || x.id === "Otro" || rutinaActiva(x.id)); });
+      return o;
     })(),
     campos: Object.assign({ energia:true, fatiga:true, sueno:true, comida:true }, r.campos || {}),
     notasFs: Number(r.notasFs) || 14, notasAlto: Number(r.notasAlto) || 140
   });
 }
+// AB-3: un mismo día puede tener VARIAS rutinas. rutinaPorDia[dow] guarda "" (sin asignar), "A" (una sola, formato de siempre)
+// o una lista [{ id, franja }] con franja "" | "manana" | "tarde" | "noche". Siempre se lee con rutDiaEntradas().
+const RUT_FRANJAS = [["", "Sin franja"], ["manana", "Mañana"], ["tarde", "Tarde"], ["noche", "Noche"]];
+const RUT_FRANJA_ORD = { manana:1, tarde:2, noche:3 };
+function rutFranjaTxt(f){ const x = RUT_FRANJAS.find(a=>a[0] === f); return x && f ? x[1] : ""; }
+function rutDiaEntradas(v){
+  const raw = Array.isArray(v) ? v : (v ? [{ id: v, franja: "" }] : []);
+  const seen = {}, out = [];
+  raw.forEach((x, i)=>{ if(!x || !x.id || seen[x.id]) return; seen[x.id] = 1; out.push({ id: String(x.id), franja: RUT_FRANJA_ORD[x.franja] ? x.franja : "", _i: i }); });
+  out.sort((a, b)=>((RUT_FRANJA_ORD[a.franja] || 9) - (RUT_FRANJA_ORD[b.franja] || 9)) || (a._i - b._i));
+  return out.map(x=>({ id: x.id, franja: x.franja }));
+}
+function rutDiaGuardar(dow, ents){   // guarda en el formato más simple posible (compatible con versiones anteriores)
+  ents = rutDiaEntradas(ents);
+  const st = rutPorDiaStore();
+  st[dow] = !ents.length ? "" : (ents.length === 1 && !ents[0].franja ? ents[0].id : ents);
+}
+function rutDiaEsEntreno(v){ return rutDiaEntradas(v).some(x=>gapEsRutinaEntreno(x.id)); }
+function rutDiaNombre(id){ return id === "Descanso" ? "Día de descanso" : (id === "Otro" ? "Otra actividad" : rutinaNombre(id)); }
+// Propone la rutina del día: la PRIMERA (por franja y orden) que todavía no tiene registro en esa fecha.
 function rutinaDelDia(iso){
   const r = regCfg();
   if(!r.rutinaAuto || !iso) return null;
   const d = new Date(iso + "T12:00:00"); if(isNaN(d)) return null;
-  const v = r.rutinaPorDiaEf[d.getDay()];
-  return v ? { value: v } : null; // vacío = no sugiere nada (también si la rutina del día está inactiva)
+  const ents = r.rutinaPorDiaEf[d.getDay()] || [];
+  if(!ents.length) return null; // vacío = no sugiere nada (también si las rutinas del día están inactivas)
+  const hechas = {}; ((STATE.logs && STATE.logs.daily) || []).forEach(l=>{ if(l.date === iso) hechas[l.routine] = true; });
+  const pend = ents.filter(x=>!hechas[x.id]), pick = pend[0] || ents[0];
+  return { value: pick.id, franja: pick.franja, entradas: ents, pendientes: pend.map(x=>x.id), hechas: ents.filter(x=>hechas[x.id]).map(x=>x.id), todasHechas: !pend.length };
 }
 
 // U-2: engranaje del Registro diario + menú avanzado (Ajustes) — comparten la configuración STATE.settings.registro
@@ -9228,6 +9323,41 @@ function settingsSetRutinaDia(dow, v){
   r.rutinaPorDia[dow] = v;
   saveState(true); renderSettingsModal(); syncNewLogRoutine();
 }
+function settingsDiaBlock(dow, name){   // AB-3: una fila por rutina del día + botón para agregar otra
+  const r = regCfg(), ents = rutDiaEntradas(r.rutinaPorDia[dow]);
+  const selStyle = "background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:4px 8px; font-size:12px";
+  const rows = ents.map((x, i)=>`<div class="dia-multi-row">
+      <select onchange="settingsDiaSetRutina(${dow}, ${i}, this.value)" style="${selStyle}" aria-label="${_L("Rutina", "Routine")}">${rutinaOpciones(x.id).filter(o=>o[0] !== "").map(([v, l])=>`<option value="${v}" ${x.id === v ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>
+      ${x.id === "Descanso" ? "" : `<select onchange="settingsDiaSetFranja(${dow}, ${i}, this.value)" style="${selStyle}" aria-label="${_L("Franja", "Time slot")}">${RUT_FRANJAS.map(([v, l])=>`<option value="${v}" ${x.franja === v ? "selected" : ""}>${_L(l, ({manana:"Morning", tarde:"Afternoon", noche:"Evening"})[v] || "Any time")}</option>`).join("")}</select>`}
+      <button type="button" class="dia-multi-del" onclick="settingsDiaDel(${dow}, ${i})" aria-label="${_L("Quitar", "Remove")}" title="${_L("Quitar", "Remove")}">✕</button></div>`).join("");
+  const puedeAgregar = !ents.some(x=>x.id === "Descanso");
+  return `<div class="settings-row dia-multi"><span class="settings-row-label">${name}</span>
+    <div class="dia-multi-col">${rows || `<span class="reg-gear-desc">${_L("Sin asignar", "Unassigned")}</span>`}
+      ${puedeAgregar ? `<button type="button" class="dia-multi-add" onclick="settingsDiaAdd(${dow})">＋ ${_L("Agregar rutina", "Add routine")}</button>` : ""}</div></div>`;
+}
+function settingsDiaMut(dow, fn){
+  ensureSettings();
+  const r = STATE.settings.registro; r.rutinaPorDia = Object.assign({}, RUTINA_POR_DIA_DEFAULT, r.rutinaPorDia || {});
+  const ents = rutDiaEntradas(r.rutinaPorDia[dow]); fn(ents); rutDiaGuardar(dow, ents);
+  saveState(true); renderSettingsModal(); syncNewLogRoutine();
+}
+function settingsDiaAdd(dow){
+  settingsDiaMut(dow, ents=>{
+    const libres = rutinaOpciones("").map(o=>o[0]).filter(v=>v !== "" && v !== "Descanso" && v !== "Otro" && !ents.some(x=>x.id === v));
+    const next = libres[0] || (ents.some(x=>x.id === "Otro") ? null : "Otro");
+    if(next) ents.push({ id: next, franja: "" });
+  });
+}
+function settingsDiaSetRutina(dow, i, v){
+  settingsDiaMut(dow, ents=>{
+    if(!ents[i]) return;
+    if(v === "Descanso"){ ents.length = 0; ents.push({ id: "Descanso", franja: "" }); return; }
+    const dup = ents.findIndex((x, j)=>j !== i && x.id === v); if(dup >= 0) return;   // la misma rutina no se repite en el día
+    ents[i].id = v;
+  });
+}
+function settingsDiaSetFranja(dow, i, f){ settingsDiaMut(dow, ents=>{ if(ents[i]) ents[i].franja = f; }); }
+function settingsDiaDel(dow, i){ settingsDiaMut(dow, ents=>{ ents.splice(i, 1); }); }
 function settingsResetRutinaMapa(){
   ensureSettings();
   STATE.settings.registro.rutinaPorDia = Object.assign({}, RUTINA_POR_DIA_DEFAULT);
@@ -9244,9 +9374,8 @@ function settingsRegistroAdvanced(){
         <button class="settings-toggle ${r.rutinaAuto ? "on" : ""}" onclick="regGearSet('rutinaAuto')" aria-label="${_L("Sugerir la rutina según el día", "Suggest the routine for the day")}"></button>
       </div>
       <div style="opacity:${r.rutinaAuto ? 1 : 0.45}; pointer-events:${r.rutinaAuto ? "auto" : "none"}">
-        ${REG_DIAS.map(([dow, name]) => `<div class="settings-row"><span class="settings-row-label">${name}</span>
-          <select onchange="settingsSetRutinaDia(${dow}, this.value)" style="${selStyle}">${rutinaOpciones(r.rutinaPorDia[dow]).map(([v, l]) => `<option value="${v}" ${r.rutinaPorDia[dow] === v ? "selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select></div>`).join("")}
-        <div class="settings-row"><span class="reg-gear-desc">${_L("Un día en \"Sin asignar\" no sugiere nada; podés marcarlo como descanso.", "A day set to \"Unassigned\" suggests nothing; you can mark it as rest.")}</span>
+        ${REG_DIAS.map(([dow, name]) => settingsDiaBlock(dow, name)).join("")}
+        <div class="settings-row"><span class="reg-gear-desc">${_L("Un día puede tener varias rutinas, cada una con su franja (mañana, tarde o noche) si querés. Al registrar, la app propone la primera que todavía no tenga registro ese día. Un día sin rutinas no sugiere nada; podés marcarlo como descanso.", "A day can have several routines, each with an optional time slot (morning, afternoon or evening). When logging, the app proposes the first one without a log that day. A day with no routines suggests nothing; you can mark it as rest.")}</span>
           <button type="button" class="reg-reset-btn" onclick="settingsResetRutinaMapa()">${_L("Restablecer", "Reset")}</button></div>
       </div>
     </details>`;
@@ -9284,7 +9413,11 @@ function tabsInactiveApply(){
   tabsNavButtons().forEach(b=>{ const id = rutinaIdDeVista(b.dataset.view); b.hidden = tabsEsInactiva(b.dataset.view) && (id !== null && rutinaEliminada(id) || b.dataset.view !== cur); });   // la pestaña de una inactiva se ve solo mientras se la abre desde "Rutinas"
   try{ if(window.tabsArrowsUpdate) window.tabsArrowsUpdate(); }catch(e){}
 }
-function rutinaDiasAsignados(id){ const rpd = regCfg().rutinaPorDia; return REG_DIAS.filter(([dow])=>rpd[dow] === id).map(([,n])=>n.slice(0,3)); }
+function rutinaDiasAsignados(id){   // AB-3: "Lun", "Mié (mañana)"…
+  const rpd = regCfg().rutinaPorDia, out = [];
+  REG_DIAS.forEach(([dow, n])=>{ const e = rutDiaEntradas(rpd[dow]).find(x=>x.id === id); if(e) out.push(n.slice(0,3) + (e.franja ? " (" + rutFranjaTxt(e.franja).toLowerCase() + ")" : "")); });
+  return out;
+}
 let _rutFiltro = "todas";
 function rutinaSetFiltro(f){ _rutFiltro = f; rutinasRender(); }
 function rutinaToggleActiva(id){
@@ -9493,11 +9626,11 @@ function rutinaEliminarModal(id){   // V-9: eliminar manda la rutina entera a la
 }
 function rutinaAPapelera(id){
   const x = rutinasX(), it = rutinaObj(id), esBase = (id === "A" || id === "B"); if(!it || rutinaEliminada(id)) return;
-  const rpd = rutPorDiaStore(), merged = regCfg().rutinaPorDia, dias = [];
-  Object.keys(merged).forEach(k=>{ if(merged[k] === id){ dias.push(k); rpd[k] = ""; } });
+  const merged = regCfg().rutinaPorDia, dias = [], franjas = {};
+  Object.keys(merged).forEach(k=>{ const ents = rutDiaEntradas(merged[k]), e = ents.find(z=>z.id === id); if(e){ dias.push(k); franjas[k] = e.franja || ""; rutDiaGuardar(k, ents.filter(z=>z.id !== id)); } });
   x.papelera = x.papelera.filter(p=>p.id !== id);
   x.papelera.push({ id, nombre: rutinaNombre(id), base: esBase, fecha: localISODate(new Date()), ejercicios: (it.exercises || []).length,
-    snapshot: JSON.parse(JSON.stringify(it)), dias, inactiva: !!x.inactivas[id], pos: esBase ? null : x.order.indexOf(id) });
+    snapshot: JSON.parse(JSON.stringify(it)), dias, franjas, inactiva: !!x.inactivas[id], pos: esBase ? null : x.order.indexOf(id) });
   if(esBase){   // A y B se vacían y quedan marcadas como eliminadas (la copia completa vive en la papelera)
     Object.assign(it, { exercises: [], title: "", desc: "", regresion: "", fechaInicio: "", ciclo: "", notaPersonal: "" });
     x.eliminadas[id] = true; delete x.inactivas[id];
@@ -9518,7 +9651,7 @@ function rutinaRestaurar(id){
     x.items[id] = snap; x.order.splice(Math.min(Math.max(p.pos | 0, 0), x.order.length), 0, id);
   }
   if(p.inactiva) x.inactivas[id] = true;
-  if(p.dias && p.dias.length){ const rpd = rutPorDiaStore(); p.dias.forEach(k=>{ rpd[k] = id; }); }
+  if(p.dias && p.dias.length){ p.dias.forEach(k=>{ const ents = rutDiaEntradas(regCfg().rutinaPorDia[k]); if(!ents.some(z=>z.id === id)) ents.push({ id, franja: (p.franjas || {})[k] || "" }); rutDiaGuardar(k, ents); }); }
   x.papelera.splice(i, 1);
   saveState(); rutinasSyncTabs(); rutinaApplyNames();
   try{ renderRoutine(p.base ? (id === "A" ? "rutinaA" : "rutinaB") : "rutinaX_" + id); }catch(e){}
@@ -9739,12 +9872,77 @@ function tabsOrderRender(flashKey){
       tabsOrderMoveTo(dragKey, li.dataset.key, e.clientY > r.top + r.height / 2);
     });
   });
+  tabsOrderTouchInit(ul);
   const m = ul.querySelector(".moved"); if(m && m.scrollIntoView) try{ m.scrollIntoView({ block:"nearest" }); }catch(e){}
+}
+// Z-3: reordenar pestañas con el dedo (Android / táctil). El arrastre HTML5 no funciona al tacto, así que se usa
+// pulsación larga (~0,35 s) sobre una fila + mover el dedo, con pointer events. Con mouse sigue el arrastre normal.
+function tabsOrderTouchInit(ul){
+  if(ul._touchDnD) return; ul._touchDnD = true;
+  const HOLD = 350, SLOP = 10;
+  let st = null;
+  const rows = ()=> Array.from(ul.querySelectorAll(".tabs-order-row"));
+  const clearMarks = ()=> rows().forEach(x=>x.classList.remove("over-top","over-bottom"));
+  function cleanup(){
+    if(!st) return;
+    clearTimeout(st.timer); cancelAnimationFrame(st.raf);
+    const li = st.li;
+    li.classList.remove("touch-drag","dragging"); li.style.transform = ""; li.style.pointerEvents = ""; li.draggable = true;
+    clearMarks(); st = null;
+  }
+  function pick(x, y){
+    const el = document.elementFromPoint(x, y), t = el && el.closest ? el.closest(".tabs-order-row") : null;
+    clearMarks();
+    if(!t || !ul.contains(t) || t === st.li){ st.target = null; return; }
+    const r = t.getBoundingClientRect(), after = y > r.top + r.height / 2;
+    t.classList.add(after ? "over-bottom" : "over-top");
+    st.target = t; st.after = after;
+  }
+  function follow(){
+    if(!st || !st.armed) return;
+    const dy = st.y - st.y0 + (ul.scrollTop - st.scroll0);
+    st.li.style.transform = "translateY(" + dy + "px)";
+    pick(st.x, st.y);
+    // desplazamiento automático de la lista al acercarse a los bordes
+    const r = ul.getBoundingClientRect(), zone = 40;
+    if(st.y < r.top + zone) ul.scrollTop -= 8; else if(st.y > r.bottom - zone) ul.scrollTop += 8;
+    st.raf = requestAnimationFrame(follow);
+  }
+  ul.addEventListener("pointerdown", e=>{
+    if(e.pointerType === "mouse" || e.button > 0) return;
+    if(e.target.closest && e.target.closest("button")) return;
+    const li = e.target.closest && e.target.closest(".tabs-order-row"); if(!li) return;
+    cleanup();
+    st = { li, key: li.dataset.key, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, armed: false, target: null, after: false, scroll0: ul.scrollTop };
+    st.timer = setTimeout(()=>{
+      if(!st) return;
+      st.armed = true; st.scroll0 = ul.scrollTop;
+      li.draggable = false; li.classList.add("touch-drag"); li.style.pointerEvents = "none";
+      try{ if(navigator.vibrate) navigator.vibrate(15); }catch(_){}
+      follow();
+    }, HOLD);
+  });
+  ul.addEventListener("pointermove", e=>{
+    if(!st || st.id !== e.pointerId) return;
+    st.x = e.clientX; st.y = e.clientY;
+    if(!st.armed && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) > SLOP){ clearTimeout(st.timer); st = null; } // era un desplazamiento normal de la lista
+  });
+  // con la fila "tomada", el navegador no debe desplazar la página ni la lista
+  ul.addEventListener("touchmove", e=>{ if(st && st.armed && e.cancelable) e.preventDefault(); }, { passive:false });
+  ul.addEventListener("contextmenu", e=>{ if(st) e.preventDefault(); });
+  const end = (e, ok)=>{
+    if(!st || st.id !== e.pointerId) return;
+    const wasArmed = st.armed, key = st.key, t = st.target, after = st.after;
+    cleanup();
+    if(ok && wasArmed && t) tabsOrderMoveTo(key, t.dataset.key, after);
+  };
+  ul.addEventListener("pointerup", e=>end(e, true));
+  ul.addEventListener("pointercancel", e=>end(e, false));
 }
 function tabsOrderOpen(){
   try{ closeSettingsModal(); }catch(e){}
   rutModal(`<h3>${_L("Ordenar pestañas", "Reorder tabs")}</h3>
-    <div class="reg-gear-desc" style="margin:0 0 10px">${_L("Arrastrá cada fila o usá ▲ ▼. El cambio se ve al instante en la barra de pestañas y se guarda en tu cuenta.", "Drag each row or use ▲ ▼. The change shows right away in the tab bar and is saved to your account.")}</div>
+    <div class="reg-gear-desc" style="margin:0 0 10px">${_L("Arrastrá cada fila (en el celular, mantenela presionada un instante y arrastrá) o usá ▲ ▼. El cambio se ve al instante en la barra de pestañas y se guarda en tu cuenta.", "Drag each row (on a phone, press and hold a moment, then drag) or use ▲ ▼. The change shows right away in the tab bar and is saved to your account.")}</div>
     <ul class="tabs-order-list" id="tabsOrderList"></ul>
     <div class="tabs-order-foot">
       <button type="button" onclick="tabsOrderReset()">${_L("Restablecer orden original", "Restore original order")}</button>
@@ -9798,7 +9996,7 @@ function diasSinEntrenarCalc(routine, dateISO, excludeId){
     else if(trk[cur]) skip = true;                                      // marcado a mano en el Tracker (entreno, descanso u otra actividad)
     else if(progOn){                                                    // día sin rutina en el calendario semanal = fuera del programa
       const v = cfg.rutinaPorDiaEf[new Date(cur + "T12:00:00").getDay()];
-      if(!gapEsRutinaEntreno(v)) skip = true;
+      if(!rutDiaEsEntreno(v)) skip = true;
     }
     if(!skip) n++;
     cur = isoAddDays(cur, 1);
@@ -9831,9 +10029,21 @@ function _syncNewLogRoutineCore(force){
   if(!r){ if(hint) hint.textContent = regCfg().rutinaAuto ? "Sin rutina asignada a este día: elegí la que corresponda" : ""; return; }
   if([...sel.options].some(o=>o.value === r.value)) sel.value = r.value;
   if(hint){
-    const label = (sel.options[sel.selectedIndex] || {}).text || r.value;
-    hint.textContent = "Sugerida según el día: " + label.split(" — ")[0];
+    const lab = id=>{ const o = [...sel.options].find(x=>x.value === id); return ((o && o.text) || rutDiaNombre(id)).split(" — ")[0]; };
+    const fr = f=>f ? " (" + rutFranjaTxt(f).toLowerCase() + ")" : "";
+    const own = r.entradas.find(x=>x.id === r.value) || {};
+    let html = escapeHtml("Sugerida según el día: " + lab(r.value) + fr(own.franja));
+    if(r.entradas.length > 1){
+      const otras = r.entradas.filter(x=>x.id !== r.value && r.pendientes.indexOf(x.id) >= 0 && [...sel.options].some(o=>o.value === x.id));
+      if(otras.length) html += " · También hoy: " + otras.map(x=>`<a href="#" class="field-hint-link" onclick="newLogElegirRutina('${x.id}'); return false;">${escapeHtml(lab(x.id))}</a>${escapeHtml(fr(x.franja))}`).join(", ");
+      if(r.hechas.length) html += " · " + (r.todasHechas ? "Todas las del día ya tienen registro" : "Ya registrada: " + escapeHtml(r.hechas.map(lab).join(", ")));
+    }
+    hint.innerHTML = html;
   }
+}
+function newLogElegirRutina(id){   // AB-3: atajo del aviso para pasar a otra de las rutinas del día
+  const sel = document.getElementById("newLogRoutine"); if(!sel || ![...sel.options].some(o=>o.value === id)) return;
+  sel.value = id; _newLogRoutineManual = true; syncNewLogRoutine(); try{ saveRegistroDraft(); }catch(e){}
 }
 function initRegistroForm(){
   const _draft = loadRegistroDraft();
@@ -10573,9 +10783,9 @@ function renderMuro(){
           </div>
         </div>
         <div class="muro-cover-actions">
-          <button class="muro-btn" id="btnUploadCover">Cambiar portada</button>
-          ${m.cover ? `<button class="muro-btn muro-btn-danger" id="btnDeleteCover">Eliminar portada</button>` : ""}
-          <button class="muro-btn" id="btnUploadAvatar">Cambiar foto de perfil</button>
+          <button class="muro-btn" id="btnUploadCover" aria-label="Cambiar portada" title="Cambiar portada"><svg class="mb-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span class="mb-t">Cambiar portada</span></button>
+          ${m.cover ? `<button class="muro-btn muro-btn-danger" id="btnDeleteCover" aria-label="Eliminar portada" title="Eliminar portada"><svg class="mb-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span class="mb-t">Eliminar portada</span></button>` : ""}
+          <button class="muro-btn" id="btnUploadAvatar" aria-label="Cambiar foto de perfil" title="Cambiar foto de perfil"><svg class="mb-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span class="mb-t">Cambiar foto de perfil</span></button>
         </div>
         <input type="file" id="coverFileInput" accept="image/*,video/*" style="display:none">
         <input type="file" id="avatarFileInput" accept="image/*,video/*" style="display:none">
@@ -10797,7 +11007,8 @@ function fabMuroDodge(){
   let target = fabs.map(()=>"");
   try{
     const av = document.getElementById("muroAvatar");
-    const vis = fabs.filter(f=>{ const r = f.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+    const guardados = fabsIsPhone() && !document.body.classList.contains("fabs-open");
+    const vis = guardados ? [] : fabs.filter(f=>{ const r = f.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
     if(_currentView === "muro" && av && vis.length){
       const a = av.getBoundingClientRect();
       if(a.width){
@@ -13316,7 +13527,64 @@ function renderNotifCenter(){
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17.5h12l-1.4-2.3V11a4.6 4.6 0 00-9.2 0v4.2L6 17.5z"/><path d="M10 20.3a2.2 2.2 0 004 0"/></svg>
       ${total ? `<span class="notif-badge">${total}</span>` : ""}
     </button>`;
+  fabsSyncBadge();
 }
+// ============================================================
+// Z-1 / AB-1: en celular, notificaciones + anatomía + calculadora viven en un desplegable circular
+// (#fabDots). Toque en los tres puntos = abrir/cerrar; deslizar hacia el centro = abrir; hacia el borde = cerrar.
+// El estado queda solo en este dispositivo (localStorage "btc_fabs_open"), nunca viaja entre dispositivos.
+// ============================================================
+const FABS_KEY = "btc_fabs_open";
+function fabsIsPhone(){ try{ return window.matchMedia("(max-width:640px)").matches; }catch(e){ return false; } }
+function fabsSet(open){
+  document.body.classList.toggle("fabs-open", !!open);
+  const b = document.getElementById("fabDots"); if(b) b.setAttribute("aria-expanded", open ? "true" : "false");
+  try{ localStorage.setItem(FABS_KEY, open ? "1" : "0"); }catch(e){}
+  if(typeof fabMuroDodge === "function") setTimeout(fabMuroDodge, 280);
+}
+function volPlace(){
+  const v = document.getElementById("volFab"); if(!v) return;
+  const wrap = document.getElementById("mastheadMenuWrap");
+  const dest = fabsIsPhone() && wrap ? wrap : document.body;
+  if(v.parentNode !== dest) dest.appendChild(v);
+}
+try{ window.matchMedia("(max-width:640px)").addEventListener("change", volPlace); }catch(e){ window.addEventListener("resize", volPlace); }
+volPlace();
+function fabsToggle(){ fabsSet(!document.body.classList.contains("fabs-open")); }
+function fabsSyncBadge(){
+  const b = document.getElementById("fabDots"); if(!b) return;
+  b.classList.toggle("has-notif", !!(typeof NOTIFS !== "undefined" && NOTIFS && NOTIFS.length));
+}
+(function fabsInit(){
+  try{ if(localStorage.getItem(FABS_KEY) === "1") document.body.classList.add("fabs-open"); }catch(e){}
+  const b = document.getElementById("fabDots"); if(b && document.body.classList.contains("fabs-open")) b.setAttribute("aria-expanded","true");
+  let st = null, swiped = false, swipedAt = 0;
+  document.addEventListener("pointerdown", (e)=>{
+    if(!fabsIsPhone() || e.pointerType === "mouse") { st = null; return; }
+    const t = e.target.closest && e.target.closest("#fabDots, .anat-fab, .calc-fab, .notif-launcher");
+    st = t ? { x:e.clientX, y:e.clientY, id:e.pointerId, done:false } : null;
+  }, true);
+  document.addEventListener("pointermove", (e)=>{
+    if(!st || st.id !== e.pointerId || st.done) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if(Math.abs(dx) >= 30 && Math.abs(dx) > Math.abs(dy) * 1.2){
+      st.done = true; swiped = true; swipedAt = Date.now();
+      fabsSet(dx > 0);
+    }
+  }, true);
+  const fin = (e)=>{ if(st && st.id === e.pointerId) st = null; };
+  document.addEventListener("pointerup", fin, true);
+  document.addEventListener("pointercancel", fin, true);
+  // si hubo deslizamiento, el clic que sigue al soltar el dedo no debe activar el botón
+  document.addEventListener("click", (e)=>{
+    if(swiped && Date.now() - swipedAt < 500){
+      const t = e.target.closest && e.target.closest("#fabDots, .anat-fab, .calc-fab, .notif-launcher");
+      if(t){ e.stopPropagation(); e.preventDefault(); }
+    }
+    swiped = false;
+  }, true);
+})();
+
 document.addEventListener("click", (e)=>{
   // composedPath() se calcula al despachar el clic, así que sigue válido aunque el panel se redibuje
   const path = (e.composedPath && e.composedPath()) || [];

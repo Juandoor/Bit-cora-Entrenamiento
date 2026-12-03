@@ -1994,10 +1994,10 @@
   }
   .timer-fab.running .timer-fab-badge{ display:block; }
 
-  /* ===== Volumen general — cápsula vertical fija arriba de los FAB
-     (agregar ejercicio / timer), misma columna a la derecha. Usa un
-     <input type=range> horizontal rotado -90deg (técnica estándar
-     cross-browser para sliders verticales). ===== */
+  /* ===== Volumen general — cápsula vertical fija arriba de los FAB (agregar ejercicio / timer),
+     misma columna a la derecha. Usa un <input type=range> horizontal rotado -90deg (técnica estándar
+     cross-browser para sliders verticales). En celular (Z-1) vive dentro del encabezado, debajo del
+     botón de tres puntos (ver @media más abajo); en escritorio queda fija como siempre. ===== */
   .vol-fab{
     position: fixed; bottom: 152px; right: 22px; z-index: 58;
     width: 50px; height: 190px; border-radius: 25px;
@@ -2045,7 +2045,8 @@
   }
 
   @media (max-width: 640px){
-    .vol-fab{ bottom:132px; right:16px; width:46px; height:170px; border-radius:23px; }
+    .masthead-row{ padding-right:46px; }
+    .vol-fab{ position:absolute; bottom:auto; top:calc(100% + 8px); right:-5px; z-index:5; width:40px; height:170px; border-radius:20px; }
     .vol-fab-range{ width:128px; }
   }
 
@@ -2855,3 +2856,65 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .form-field .exc-top .exc-toggle{ display:inline-flex; flex-direction:row; align-items:center; gap:8px; margin:0; text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; color:var(--text); }
 .form-field .exc-top .exc-toggle input[type=checkbox]{ width:16px; height:16px; margin:0; padding:0; flex:0 0 auto; accent-color:var(--coral); }
 
+
+  /* ===== Z-1 / AB-1: celular — los tres botones flotantes de la izquierda (notificaciones, anatomía y
+     calculadora) viven dentro de un desplegable circular transparente de tres puntos. Se abren y se
+     cierran con un toque o deslizando el dedo hacia el centro / hacia el borde de la pantalla. ===== */
+  .fab-dots{ display:none; }
+  @media (max-width: 640px){
+    .fab-dots{
+      position:fixed; left:14px; bottom:56px; z-index:126; width:46px; height:46px; border-radius:50%;
+      display:grid; place-items:center; cursor:pointer; padding:0; color: var(--text);
+      background: rgba(30,43,37,0.34); border:1px solid rgba(255,255,255,0.16);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      touch-action:none; -webkit-tap-highlight-color: transparent;
+      transition: background .2s, box-shadow .2s;
+    }
+    .fab-dots svg{ width:22px; height:22px; transition: transform .25s ease; }
+    body.fabs-open .fab-dots{ background: rgba(30,43,37,0.62); }
+    body.fabs-open .fab-dots svg{ transform: rotate(90deg); }
+    .fab-dots.has-notif::after{
+      content:""; position:absolute; top:3px; right:3px; width:11px; height:11px; border-radius:50%;
+      background: var(--coral); border:2px solid rgba(16,26,22,0.9);
+    }
+    body.fabs-open .fab-dots.has-notif::after{ display:none; }
+    .notif-center, .anat-fab, .calc-fab{
+      touch-action: pan-y;
+      transition: transform .25s ease, opacity .2s ease, bottom .2s;
+    }
+    .notif-center{ left:14px; bottom:112px; }
+    .anat-fab{ bottom:168px; }
+    .calc-fab{ bottom:224px; }
+    .anat-panel{ bottom:226px; max-height:min(calc(100vh - 250px), 620px); }
+    body:not(.fabs-open) .notif-center,
+    body:not(.fabs-open) .anat-fab,
+    body:not(.fabs-open) .calc-fab{ opacity:0; transform: translateX(-76px); pointer-events:none; }
+  }
+  @media print{ .fab-dots{ display:none !important; } }
+
+  /* Z-2: en celular los botones de la portada del Muro son redondos y solo con ícono (el texto queda como nombre accesible y tooltip), para no pisar la foto de perfil */
+  .muro-cover-actions .mb-i{ display:none; }
+  @media (max-width: 640px){
+    .muro-cover-actions{ gap:8px; }
+    .muro-cover-actions .muro-btn{ width:40px; height:40px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; }
+    .muro-cover-actions .mb-t{ display:none; }
+    .muro-cover-actions .mb-i{ display:block; width:20px; height:20px; }
+  }
+
+.tabs-order-row{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.tabs-order-row.touch-drag{ opacity:.96; z-index:3; border-color:var(--teal, #2DD4BF); box-shadow:0 10px 24px rgba(0,0,0,.5); background:var(--surface-2, var(--surface-3)); transition:none; }
+
+/* AB-3: varias rutinas por día (Ajustes → Registro diario → Avanzado) */
+.dia-multi{ align-items:flex-start; }
+.dia-multi-col{ display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+.dia-multi-row{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.dia-multi-del{ background:transparent; border:1px solid var(--line-soft); color:var(--text-dim, var(--text)); border-radius:8px; width:26px; height:26px; cursor:pointer; font-size:11px; line-height:1; }
+.dia-multi-del:hover{ border-color:var(--brick, #D14F3D); color:var(--brick, #D14F3D); }
+.dia-multi-add{ background:transparent; border:1px dashed var(--line-soft); color:var(--text); border-radius:8px; padding:4px 10px; cursor:pointer; font-size:12px; }
+.dia-multi-add:hover{ border-color:var(--teal, #2DD4BF); }
+
+/* AB-4: duración del ciclo en semanas o en días */
+.tracker-dur{ display:flex; gap:8px; align-items:center; }
+.tracker-dur input{ flex:1 1 90px; min-width:0; }
+.tracker-dur select{ background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:8px 10px; font-size:13px; }
