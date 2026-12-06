@@ -2918,3 +2918,49 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .tracker-dur{ display:flex; gap:8px; align-items:center; }
 .tracker-dur input{ flex:1 1 90px; min-width:0; }
 .tracker-dur select{ background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:8px 10px; font-size:13px; }
+
+/* AA-1: editar nombre de rutina en su tarjeta */
+.rut-card-name .rut-pencil{ background:none; border:0; padding:0 4px; margin-left:2px; color:var(--text-soft); font-size:.95em; line-height:1; cursor:pointer; border-radius:6px; }
+.rut-card-name .rut-pencil:hover, .rut-card-name .rut-pencil:focus-visible{ color:var(--text); background:rgba(127,127,127,.18); }
+.rut-card-name .rut-name-input{ font:inherit; font-weight:600; color:inherit; background:transparent; border:1px solid var(--line-soft); border-radius:8px; padding:2px 8px; width:min(220px,60%); max-width:100%; }
+
+/* AA-2: leyenda vacía en rutinas nuevas */
+.fase-legend-hint{ align-self:center; font-size:12.5px; color:var(--text-soft); padding:0 6px; }
+.fase-legend-del{ font-size:15px; }
+.leyenda-picker{ max-height:50vh; overflow:auto; margin:8px 0; }
+
+/* AA-3: notas generales de la rutina con botón para agregar */
+.notas-add-wrap{ margin:14px 0; }
+.notas-add-btn{ background:transparent; border:1px dashed var(--line-soft); color:var(--text-soft); border-radius:10px; padding:9px 14px; font:inherit; cursor:pointer; }
+.notas-add-btn:hover, .notas-add-btn:focus-visible{ color:var(--text); border-color:var(--text-soft); }
+.panel-head .notas-ocultar{ margin-left:auto; background:none; border:0; color:var(--text-soft); font:inherit; font-size:12.5px; cursor:pointer; text-decoration:underline; }
+
+/* AA-4: título + interruptor de la leyenda, y etapas */
+.leyenda-bloque{ display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+.leyenda-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.leyenda-titulo{ font-size:11px; letter-spacing:.16em; font-weight:700; color:var(--text-dim); }
+.leyenda-switch{ display:inline-flex; border:1px solid var(--line-soft); border-radius:999px; overflow:hidden; margin-left:auto; }
+.leyenda-switch button{ background:transparent; border:0; padding:4px 10px; font:inherit; font-size:10.5px; letter-spacing:.08em; font-weight:600; color:var(--text-soft); cursor:pointer; }
+.leyenda-switch button.on{ background:rgba(127,127,127,.22); color:var(--text); }
+.leyenda-switch button:focus-visible{ outline:2px solid var(--text-soft); outline-offset:-2px; }
+.fase-legend-fila{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.etapa-dot{ display:inline-block; width:12px; height:12px; border-radius:50%; }
+.etapa-emoji{ font-size:15px; line-height:1; }
+.etapa-chip.etapa-actual .fase-legend-label{ text-decoration:underline; text-underline-offset:3px; }
+.etapa-divider{ flex-wrap:wrap; gap:4px 10px; }
+.etapa-divider .etapa-meta, .etapa-divider .etapa-sug{ font-size:11.5px; color:var(--text-soft); font-weight:500; letter-spacing:0; text-transform:none; }
+.etapa-divider .etapa-obj{ flex-basis:100%; order:5; font-size:12.5px; color:var(--text-soft); font-weight:400; letter-spacing:0; text-transform:none; }
+.etapa-divider .etapa-sug{ order:6; flex-basis:100%; }
+.etapa-divider::after{ order:4; }
+.etapa-actual-tag{ font-size:10px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; padding:1px 7px; border-radius:999px; border:1px solid var(--line-soft); color:var(--text); }
+.etapa-form{ display:flex; flex-direction:column; gap:10px; margin:8px 0; }
+.etapa-form label{ display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--text-soft); flex:1; }
+.etapa-form input[type=text], .etapa-form input[type=number], .etapa-form textarea{ font:inherit; font-size:14px; color:var(--text); background:var(--surface-3); border:1px solid var(--line-soft); border-radius:8px; padding:7px 9px; width:100%; box-sizing:border-box; }
+.etapa-form input[type=color]{ width:56px; height:34px; padding:0; border:1px solid var(--line-soft); border-radius:8px; background:none; }
+.etapa-row{ display:flex; gap:10px; }
+
+/* AA-5: rutinas de VOZ */
+.rut-tipo-switch{ margin:4px 0 6px; }
+.rut-tipo-switch button{ font-size:12px; padding:6px 16px; }
+.rut-tipo-tag{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; border:1px solid var(--line-soft); font-size:10px; letter-spacing:.1em; font-weight:700; color:var(--text-soft); vertical-align:2px; }
+.ex-card-voz .ex-notes-row{ margin-top:6px; }
