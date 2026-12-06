@@ -2937,6 +2937,52 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .tracker-dur{ display:flex; gap:8px; align-items:center; }
 .tracker-dur input{ flex:1 1 90px; min-width:0; }
 .tracker-dur select{ background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:8px 10px; font-size:13px; }
+
+/* AA-1: editar nombre de rutina en su tarjeta */
+.rut-card-name .rut-pencil{ background:none; border:0; padding:0 4px; margin-left:2px; color:var(--text-soft); font-size:.95em; line-height:1; cursor:pointer; border-radius:6px; }
+.rut-card-name .rut-pencil:hover, .rut-card-name .rut-pencil:focus-visible{ color:var(--text); background:rgba(127,127,127,.18); }
+.rut-card-name .rut-name-input{ font:inherit; font-weight:600; color:inherit; background:transparent; border:1px solid var(--line-soft); border-radius:8px; padding:2px 8px; width:min(220px,60%); max-width:100%; }
+
+/* AA-2: leyenda vacía en rutinas nuevas */
+.fase-legend-hint{ align-self:center; font-size:12.5px; color:var(--text-soft); padding:0 6px; }
+.fase-legend-del{ font-size:15px; }
+.leyenda-picker{ max-height:50vh; overflow:auto; margin:8px 0; }
+
+/* AA-3: notas generales de la rutina con botón para agregar */
+.notas-add-wrap{ margin:14px 0; }
+.notas-add-btn{ background:transparent; border:1px dashed var(--line-soft); color:var(--text-soft); border-radius:10px; padding:9px 14px; font:inherit; cursor:pointer; }
+.notas-add-btn:hover, .notas-add-btn:focus-visible{ color:var(--text); border-color:var(--text-soft); }
+.panel-head .notas-ocultar{ margin-left:auto; background:none; border:0; color:var(--text-soft); font:inherit; font-size:12.5px; cursor:pointer; text-decoration:underline; }
+
+/* AA-4: título + interruptor de la leyenda, y etapas */
+.leyenda-bloque{ display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+.leyenda-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.leyenda-titulo{ font-size:11px; letter-spacing:.16em; font-weight:700; color:var(--text-dim); }
+.leyenda-switch{ display:inline-flex; border:1px solid var(--line-soft); border-radius:999px; overflow:hidden; margin-left:auto; }
+.leyenda-switch button{ background:transparent; border:0; padding:4px 10px; font:inherit; font-size:10.5px; letter-spacing:.08em; font-weight:600; color:var(--text-soft); cursor:pointer; }
+.leyenda-switch button.on{ background:rgba(127,127,127,.22); color:var(--text); }
+.leyenda-switch button:focus-visible{ outline:2px solid var(--text-soft); outline-offset:-2px; }
+.fase-legend-fila{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.etapa-dot{ display:inline-block; width:12px; height:12px; border-radius:50%; }
+.etapa-emoji{ font-size:15px; line-height:1; }
+.etapa-chip.etapa-actual .fase-legend-label{ text-decoration:underline; text-underline-offset:3px; }
+.etapa-divider{ flex-wrap:wrap; gap:4px 10px; }
+.etapa-divider .etapa-meta, .etapa-divider .etapa-sug{ font-size:11.5px; color:var(--text-soft); font-weight:500; letter-spacing:0; text-transform:none; }
+.etapa-divider .etapa-obj{ flex-basis:100%; order:5; font-size:12.5px; color:var(--text-soft); font-weight:400; letter-spacing:0; text-transform:none; }
+.etapa-divider .etapa-sug{ order:6; flex-basis:100%; }
+.etapa-divider::after{ order:4; }
+.etapa-actual-tag{ font-size:10px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; padding:1px 7px; border-radius:999px; border:1px solid var(--line-soft); color:var(--text); }
+.etapa-form{ display:flex; flex-direction:column; gap:10px; margin:8px 0; }
+.etapa-form label{ display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--text-soft); flex:1; }
+.etapa-form input[type=text], .etapa-form input[type=number], .etapa-form textarea{ font:inherit; font-size:14px; color:var(--text); background:var(--surface-3); border:1px solid var(--line-soft); border-radius:8px; padding:7px 9px; width:100%; box-sizing:border-box; }
+.etapa-form input[type=color]{ width:56px; height:34px; padding:0; border:1px solid var(--line-soft); border-radius:8px; background:none; }
+.etapa-row{ display:flex; gap:10px; }
+
+/* AA-5: rutinas de VOZ */
+.rut-tipo-switch{ margin:4px 0 6px; }
+.rut-tipo-switch button{ font-size:12px; padding:6px 16px; }
+.rut-tipo-tag{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; border:1px solid var(--line-soft); font-size:10px; letter-spacing:.1em; font-weight:700; color:var(--text-soft); vertical-align:2px; }
+.ex-card-voz .ex-notes-row{ margin-top:6px; }
 </style>
 </head>
 
@@ -3484,7 +3530,7 @@ function openFaseModal(id){
   document.getElementById("faseModalOverlay").classList.add("open");
   const inp = document.getElementById("faseName"); if(inp) inp.focus();
 }
-function closeFaseModal(){ document.getElementById("faseModalOverlay").classList.remove("open"); _faseDraft = null; }
+function closeFaseModal(){ document.getElementById("faseModalOverlay").classList.remove("open"); _faseDraft = null; _leyendaTarget = null; }
 function faseDraftSet(k, v){ if(!_faseDraft) return; _faseDraft[k] = v; renderFaseModal(k === "label"); }
 function faseEmojiPickerHtml(d){
   const pack = (typeof EMOJI_PACK !== "undefined" && EMOJI_PACK) ? EMOJI_PACK : null;
@@ -3563,8 +3609,11 @@ function saveFaseModal(){
   if(d.id){
     const c = STATE.fasesCustom.find(x=>x.id === d.id); if(c){ c.label = label; c.color = d.color; c.icon = d.icon; }
   } else {
-    STATE.fasesCustom.push({ id: uid("fase"), label, color: d.color, icon: d.icon });
+    const nid = uid("fase"); STATE.fasesCustom.push({ id: nid, label, color: d.color, icon: d.icon });
+    const tr = _leyendaTarget && leyendaMixtaDe(_leyendaTarget);
+    if(tr){ const kx = leyendaExtraKey(leyendaModo(_leyendaTarget)); if(!Array.isArray(tr[kx])) tr[kx] = []; tr[kx].push(nid); }
   }
+  _leyendaTarget = null;
   saveState();
   closeFaseModal();
   applyCustomFases();
@@ -3933,7 +3982,7 @@ function dockSet(which, open, pin){
   if(open && which === "leg"){
     const r = dockLegRoutine(); if(!r) return;
     const dl = document.getElementById("dockLegend");
-    if(dl && !g.open) dl.innerHTML = `<div class="dock-leg-t">Categorías · ${rutinaNombre(rutinaKeyFromView(r))}</div>${fasesLegend(r)}`;
+    if(dl && !g.open) dl.innerHTML = leyendaDockHtml(r);
   }
   // Q-5: si se cierra con el cursor quieto sobre la zona, la pastilla reaparece debajo y no debe reabrir sola
   if(which === "hdr" && !open && g.open) g.lock = !!g.in;
@@ -5290,7 +5339,19 @@ function faseSelectHtml(routineKey, idx, currentFase){
   return `<select class="fase-select" onchange="changeFase('${routineKey}',${idx},this.value)">${opts}</select>`;
 }
 
+// AA-5: tipo de rutina. "gym" (por defecto) o "voz": en una rutina de VOZ la tarjeta muestra solo el nombre, el selector y la pestaña "Videos".
+// Los valores de GYM (sets, reps, notas, etc.) no se borran: solo se ocultan.
+function rutinaTipo(key){ const r = rutinaGet(key); return (r && r.tipo === "voz") ? "voz" : "gym"; }
 function exerciseCard(ex, routineKey, idx){
+  const html = exerciseCardGym(ex, routineKey, idx);
+  if(rutinaTipo(routineKey) !== "voz") return html;
+  const t = document.createElement("template"); t.innerHTML = html.trim();
+  const root = t.content.firstElementChild; if(!root) return html;
+  root.querySelectorAll(".ex-stats, .qcalc-slot, .ex-seq-wrap, .ex-notes-toggle:not(.video), .ex-notes-panel:not(.video)").forEach(n=>n.remove());
+  root.classList.add("ex-card-voz");
+  return root.outerHTML;
+}
+function exerciseCardGym(ex, routineKey, idx){
   // La pastilla de tipo (Fuerza/Cardio/Prioridad) se eliminó: la categoría vive solo en el desplegable de fase.
   const cardCls = "";
   const timerId = `${routineKey}_${idx}`;
@@ -5334,7 +5395,7 @@ function exerciseCard(ex, routineKey, idx){
       <div class="ex-num">${idx+1}</div>
       <div style="flex:1">
         <div class="ex-title" contenteditable="true" data-field="nombre" data-placeholder="Nombre del ejercicio">${escapeHtml(ex.nombre)}</div>
-        ${faseSelectHtml(routineKey, idx, ex.fase || "fuerza")}
+        ${grupoSelectHtml(routineKey, idx, ex)}
       </div>
       <button class="ex-del" onclick="deleteExercise('${routineKey}',${idx})" title="Eliminar ejercicio">×</button>
     </div>
@@ -5484,23 +5545,171 @@ function toggleNotes(el, targetId){
   if(panel) panel.classList.toggle("open");
 }
 
-function fasesLegend(routineKey){
+// AA-4: la leyenda tiene título + interruptor FASES / ETAPAS / CATEGORÍAS (se guarda por rutina en r.leyendaModo).
+//   FASE = bloque de la sesión, con orden (ex.fase) · CATEGORÍA = tipo de ejercicio, sin orden (ex.categoria; si falta, usa la fase)
+//   ETAPA = tramo del plan en semanas (r.etapas; el ejercicio apunta a una con ex.etapa)
+const LEYENDA_MODOS = ["fases","etapas","categorias"];
+function leyendaModo(key){ const r = rutinaGet(key); return (r && LEYENDA_MODOS.indexOf(r.leyendaModo) >= 0) ? r.leyendaModo : "fases"; }
+function leyendaTitulo(m){ return m === "etapas" ? nl("ETAPAS","STAGES") : (m === "categorias" ? nl("CATEGORÍAS","CATEGORIES") : nl("FASES","PHASES")); }
+function leyendaExtraKey(m){ return m === "categorias" ? "leyendaExtraCat" : "leyendaExtra"; }
+function exCategoria(ex){ return ex.categoria || ex.fase || "fuerza"; }
+function exFaseDe(ex){ return ex.fase || "fuerza"; }
+function leyendaAttr(m){ return m === "categorias" ? exCategoria : exFaseDe; }
+function etapasDe(r){ return (r && Array.isArray(r.etapas)) ? r.etapas : []; }
+function etapasOrdenadas(r){ return etapasDe(r).map((e,i)=>({e,i})).sort((x,y)=>((x.e.semIni||9999)-(y.e.semIni||9999)) || (x.i-y.i)).map(x=>x.e); }
+function etapaPorId(r, id){ return id ? (etapasDe(r).find(e=>e.id === id) || null) : null; }
+function etapaSemanas(e){
+  const a = parseInt(e.semIni,10), b = parseInt(e.semFin,10);
+  if(a && b && b !== a) return nl(`Sem ${a}–${b}`,`Wk ${a}–${b}`);
+  if(a) return nl(`Sem ${a}`,`Wk ${a}`);
+  return "";
+}
+function etapaSugerencia(e){
+  const t = [];
+  if(e.sets) t.push("Sets " + e.sets); if(e.reps) t.push("Reps " + e.reps); if(e.carga) t.push(nl("Carga ","Load ") + e.carga);
+  return t.join(" · ");
+}
+function etapaActualId(r){
+  if(!r || !r.fechaInicio) return null;
+  const t0 = Date.parse(r.fechaInicio + "T00:00:00"); if(isNaN(t0)) return null;
+  const w = Math.floor((Date.now() - t0) / 604800000) + 1; if(w < 1) return null;
+  const hit = etapasDe(r).find(e=>{ const a = parseInt(e.semIni,10), b = parseInt(e.semFin,10) || a; return a && w >= a && w <= b; });
+  return hit ? hit.id : null;
+}
+function leyendaMixtaDe(routineKey){ const r = rutinaGet(routineKey); return (r && r.leyendaMixta) ? r : null; }
+// AA-2 (+AA-4): en rutinas nuevas la leyenda nace vacía y se llena con lo que usan los ejercicios + lo agregado con "+"
+function leyendaFasesVisibles(routineKey, modo){
+  modo = modo || leyendaModo(routineKey);
+  const r = leyendaMixtaDe(routineKey); if(!r) return FASE_ORDER.slice();
+  const get = leyendaAttr(modo), usadas = {}, aparicion = [];
+  (r.exercises || []).forEach(e=>{ const v = get(e); if(!usadas[v]){ usadas[v] = 1; aparicion.push(v); } });
+  const extra = Array.isArray(r[leyendaExtraKey(modo)]) ? r[leyendaExtraKey(modo)] : [];
+  if(modo === "categorias"){
+    const lista = aparicion.slice(); FASE_ORDER.forEach(f=>{ if(extra.indexOf(f) >= 0 && lista.indexOf(f) < 0) lista.push(f); });
+    return lista.filter(f=>FASE_ORDER.indexOf(f) >= 0);
+  }
+  return FASE_ORDER.filter(f=>usadas[f] || extra.indexOf(f) >= 0);
+}
+function leyendaDockHtml(r){ return `<div class="dock-leg-t">${leyendaTitulo(leyendaModo(r))} · ${rutinaNombre(rutinaKeyFromView(r))}</div>${fasesLegend(r, true)}`; }
+function leyendaDockRefrescar(){ try{ const dl = document.getElementById("dockLegend"); if(dl && DOCK.leg.open){ const r = dockLegRoutine(); if(r) dl.innerHTML = leyendaDockHtml(r); } }catch(e){} }
+function leyendaRefrescar(){ saveState(); rerenderRoutines(); leyendaDockRefrescar(); }
+function leyendaSetModo(key, m){
+  const r = rutinaGet(key); if(!r || LEYENDA_MODOS.indexOf(m) < 0) return;
+  r.leyendaModo = m; saveState(); renderRoutine(key); leyendaDockRefrescar();
+}
+let _leyendaTarget = null;
+function leyendaAgregarModal(routineKey){
+  applyCustomFases(); _leyendaTarget = routineKey;
+  const modo = leyendaModo(routineKey);
+  const vis = leyendaFasesVisibles(routineKey, modo), libres = FASE_ORDER.filter(f=>vis.indexOf(f) < 0);
+  const lista = libres.map(f=>`<button type="button" class="fase-legend-btn" onclick="leyendaAgregar('${routineKey}','${f}')"><span class="fase-icon-badge" style="color:${faseColorFor(f)}">${faseIconSvg(f)}</span><span class="fase-legend-label" style="--fase-glow:${faseColorFor(f)}">${escapeHtml(FASE_LABELS[f])}</span></button>`).join("");
+  rutModal(`<h3>Agregar a la leyenda</h3><p class="rut-hint">Elegí una opción para mostrarla en la leyenda de «${escapeHtml(rutinaNombre(rutinaKeyFromView(routineKey)))}» aunque todavía no tenga ejercicios.</p>
+    <div class="fase-legend leyenda-picker">${lista || '<span class="rut-hint">Ya están todas.</span>'}</div>
+    <div class="rut-modal-act"><button onclick="rutModalClose()">Cancelar</button><button class="rut-primary" onclick="rutModalClose(); openFaseModal()">Crear categoría nueva</button></div>`);
+}
+function leyendaAgregar(routineKey, f){
+  const r = leyendaMixtaDe(routineKey); if(!r) return;
+  const k = leyendaExtraKey(leyendaModo(routineKey));
+  if(!Array.isArray(r[k])) r[k] = [];
+  if(r[k].indexOf(f) < 0) r[k].push(f);
+  rutModalClose(); leyendaRefrescar();
+}
+function leyendaQuitar(routineKey, f){
+  const r = leyendaMixtaDe(routineKey); const k = leyendaExtraKey(leyendaModo(routineKey)); if(!r || !Array.isArray(r[k])) return;
+  r[k] = r[k].filter(x=>x !== f); leyendaRefrescar();
+}
+// ----- Etapas: crear / editar / eliminar -----
+function etapaModal(key, id){
+  const r = rutinaGet(key); if(!r) return;
+  const e = id ? etapaPorId(r, id) : null;
+  const v = k=>escapeHtml(e && e[k] !== undefined && e[k] !== null ? String(e[k]) : "");
+  const col = (e && /^#[0-9a-f]{6}$/i.test(e.color || "")) ? e.color : FASE_COLOR_CHOICES[etapasDe(r).length % FASE_COLOR_CHOICES.length];
+  rutModal(`<h3>${e ? "Editar etapa" : "Nueva etapa"}</h3>
+    <p class="rut-hint">Una etapa es un tramo del plan a lo largo de semanas. Los ajustes sugeridos son una guía: no se aplican solos a los ejercicios.</p>
+    <div class="etapa-form">
+      <label>Nombre<input id="etNombre" type="text" maxlength="40" value="${v("nombre")}" placeholder="Ej.: Adaptación"></label>
+      <div class="etapa-row"><label>Semana de inicio<input id="etIni" type="number" min="1" max="104" inputmode="numeric" value="${v("semIni")}"></label><label>Semana de fin<input id="etFin" type="number" min="1" max="104" inputmode="numeric" value="${v("semFin")}"></label></div>
+      <label>Objetivo / nota<textarea id="etObj" rows="2">${v("objetivo")}</textarea></label>
+      <div class="etapa-row etapa-row3"><label>Sets sugeridos<input id="etSets" type="text" maxlength="12" value="${v("sets")}"></label><label>Reps sugeridas<input id="etReps" type="text" maxlength="14" value="${v("reps")}"></label><label>Carga sugerida<input id="etCarga" type="text" maxlength="14" value="${v("carga")}"></label></div>
+      <div class="etapa-row"><label>Color<input id="etColor" type="color" value="${col}"></label><label>Ícono (emoji)<input id="etIcono" type="text" maxlength="4" value="${v("icono")}" placeholder="🌱"></label></div>
+    </div>
+    <div class="rut-modal-act">${e ? `<button onclick="etapaEliminar('${key}','${id}')">Eliminar</button>` : ""}<button onclick="rutModalClose()">Cancelar</button><button class="rut-primary" onclick="etapaGuardar('${key}','${id || ""}')">Guardar</button></div>`);
+  setTimeout(()=>{ const i = document.getElementById("etNombre"); if(i) i.focus(); }, 30);
+}
+function etapaGuardar(key, id){
+  const r = rutinaGet(key); if(!r) return;
+  const g = i=>{ const el = document.getElementById(i); return el ? String(el.value || "").trim() : ""; };
+  const nombre = g("etNombre"); if(!nombre){ const el = document.getElementById("etNombre"); if(el) el.focus(); return; }
+  let ini = parseInt(g("etIni"),10) || 0, fin = parseInt(g("etFin"),10) || 0; if(ini && fin && fin < ini) fin = ini;
+  const datos = { nombre, semIni: ini || "", semFin: fin || "", objetivo: g("etObj"), sets: g("etSets"), reps: g("etReps"), carga: g("etCarga"), color: g("etColor") || "#5E7268", icono: g("etIcono") };
+  if(!Array.isArray(r.etapas)) r.etapas = [];
+  if(id){ const e = etapaPorId(r, id); if(e) Object.assign(e, datos); }
+  else r.etapas.push(Object.assign({ id: uid("et") }, datos));
+  rutModalClose(); leyendaRefrescar();
+}
+function etapaEliminar(key, id){
+  const r = rutinaGet(key); const e = etapaPorId(r, id); if(!e) return;
+  const n = (r.exercises || []).filter(x=>x.etapa === id).length;
+  if(!confirm(n ? `¿Eliminar la etapa «${e.nombre}»? Los ${n} ejercicio(s) que la usan quedan "Sin etapa".` : `¿Eliminar la etapa «${e.nombre}»?`)) return;
+  r.etapas = r.etapas.filter(x=>x.id !== id);
+  (r.exercises || []).forEach(x=>{ if(x.etapa === id) delete x.etapa; });
+  rutModalClose(); leyendaRefrescar();
+}
+function setExEtapa(key, idx, val){
+  const ex = rutinaGet(key).exercises[idx]; if(!ex) return;
+  if(val) ex.etapa = val; else delete ex.etapa;
+  saveState(); renderRoutine(key); leyendaDockRefrescar();
+}
+function setExCategoria(key, idx, val){
+  const ex = rutinaGet(key).exercises[idx]; if(!ex) return;
+  ex.categoria = val; saveState(); renderRoutine(key); leyendaDockRefrescar();
+}
+// Selector que aparece en cada tarjeta según el modo activo de la leyenda
+function grupoSelectHtml(routineKey, idx, ex){
+  const modo = leyendaModo(routineKey);
+  if(modo === "etapas"){
+    const r = rutinaGet(routineKey);
+    const opts = [`<option value="">${nl("— Sin etapa —","— No stage —")}</option>`].concat(etapasOrdenadas(r).map(e=>`<option value="${e.id}" ${e.id === ex.etapa ? "selected" : ""}>${escapeHtml((e.icono ? e.icono + " " : "") + e.nombre)}</option>`)).join("");
+    return `<select class="fase-select etapa-select" aria-label="${nl("Etapa","Stage")}" onchange="setExEtapa('${routineKey}',${idx},this.value)">${opts}</select>`;
+  }
+  if(modo === "categorias"){
+    const cur = exCategoria(ex);
+    const opts = FASE_ORDER.map(f=>`<option value="${f}" ${f === cur ? "selected" : ""}>${escapeHtml(FASE_LABELS[f])}</option>`).join("");
+    return `<select class="fase-select" aria-label="${nl("Categoría","Category")}" onchange="setExCategoria('${routineKey}',${idx},this.value)">${opts}</select>`;
+  }
+  return faseSelectHtml(routineKey, idx, ex.fase || "fuerza");
+}
+function fasesLegend(routineKey, enDock){
   applyCustomFases();
-  return `<div class="fase-legend">
-    ${FASE_ORDER.map(f=>{
-      const colorVar = faseColorFor(f);
-      const btn = `<button type="button" class="fase-legend-btn" onclick="scrollToFase('${routineKey}','${f}')" title="Ir a ${escapeHtml(FASE_LABELS[f])}">
+  const modo = leyendaModo(routineKey), r = rutinaGet(routineKey), mixta = leyendaMixtaDe(routineKey);
+  const head = `<div class="leyenda-head">${enDock ? "" : `<span class="leyenda-titulo">${leyendaTitulo(modo)}</span>`}<span class="leyenda-switch" role="group" aria-label="${nl("Cambiar nombre de la leyenda","Change legend name")}">${LEYENDA_MODOS.map(m=>`<button type="button" class="${m === modo ? "on" : ""}" aria-pressed="${m === modo}" onclick="leyendaSetModo('${routineKey}','${m}')">${leyendaTitulo(m)}</button>`).join("")}</span></div>`;
+  if(modo === "etapas"){
+    const lista = etapasOrdenadas(r), actual = etapaActualId(r);
+    const sinEtapa = lista.length && (r.exercises || []).some(x=>!etapaPorId(r, x.etapa));
+    const chips = lista.map(e=>{
+      const color = /^#[0-9a-f]{6}$/i.test(e.color || "") ? e.color : "#5E7268", sem = etapaSemanas(e);
+      const ic = e.icono ? `<span class="etapa-emoji">${escapeHtml(e.icono)}</span>` : `<span class="etapa-dot" style="background:${color}"></span>`;
+      return `<span class="fase-legend-wrap"><button type="button" class="fase-legend-btn etapa-chip${e.id === actual ? " etapa-actual" : ""}" onclick="scrollToFase('${routineKey}','${e.id}')" title="${escapeHtml(e.objetivo || e.nombre)}"><span class="fase-icon-badge" style="color:${color}">${ic}</span><span class="fase-legend-label" style="--fase-glow:${color}">${escapeHtml(e.nombre)}${sem ? " · " + sem : ""}</span></button><button type="button" class="fase-legend-edit" onclick="etapaModal('${routineKey}','${e.id}')" title="${nl("Editar etapa","Edit stage")}" aria-label="${nl("Editar etapa","Edit stage")}">✎</button></span>`;
+    }).join("");
+    const sin = sinEtapa ? `<button type="button" class="fase-legend-btn" onclick="scrollToFase('${routineKey}','_sin')"><span class="fase-legend-label">${nl("Sin etapa","No stage")}</span></button>` : "";
+    return `<div class="fase-legend leyenda-bloque${lista.length ? "" : " fase-legend-empty"}">${head}<div class="fase-legend-fila">${chips}${sin}${lista.length ? "" : `<span class="fase-legend-hint">${nl("Sin etapas todavía: creá la primera con +","No stages yet: create the first one with +")}</span>`}<button type="button" class="fase-legend-btn fase-legend-add" onclick="etapaModal('${routineKey}')" title="${nl("Crear una etapa","Create a stage")}" aria-label="${nl("Crear una etapa","Create a stage")}"><span class="fase-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></div></div>`;
+  }
+  const visibles = leyendaFasesVisibles(routineKey, modo), get = leyendaAttr(modo);
+  const usadas = {}; if(mixta) (mixta.exercises || []).forEach(e=>{ usadas[get(e)] = 1; });
+  const addTxt = mixta ? nl("Agregar a esta leyenda","Add to this legend") : nl("Crear una categoría propia","Create your own category");
+  const addClick = mixta ? `leyendaAgregarModal('${routineKey}')` : "openFaseModal()";
+  const chips = visibles.map(f=>{
+    const colorVar = faseColorFor(f);
+    const btn = `<button type="button" class="fase-legend-btn" onclick="scrollToFase('${routineKey}','${f}')" title="Ir a ${escapeHtml(FASE_LABELS[f])}">
         <span class="fase-icon-badge" style="color:${colorVar}">${faseIconSvg(f)}</span>
         <span class="fase-legend-label" style="--fase-glow:${colorVar}">${escapeHtml(FASE_LABELS[f])}</span>
       </button>`;
-      return (isCustomFase(f) || isFactoryFase(f))
-        ? `<span class="fase-legend-wrap">${btn}<button type="button" class="fase-legend-edit" onclick="openFaseModal('${f}')" title="${nl("Editar categoría","Edit category")}" aria-label="${nl("Editar categoría","Edit category")}">✎</button></span>`
-        : btn;
-    }).join("")}
-    <button type="button" class="fase-legend-btn fase-legend-add" onclick="openFaseModal()" title="${nl("Crear una categoría propia","Create your own category")}" aria-label="${nl("Crear una categoría propia","Create your own category")}">
-      <span class="fase-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
-    </button>
-  </div>`;
+    const quitar = (mixta && !usadas[f]) ? `<button type="button" class="fase-legend-edit fase-legend-del" onclick="leyendaQuitar('${routineKey}','${f}')" title="${nl("Quitar de esta leyenda","Remove from this legend")}" aria-label="${nl("Quitar de esta leyenda","Remove from this legend")}">×</button>` : "";
+    return (isCustomFase(f) || isFactoryFase(f) || quitar)
+      ? `<span class="fase-legend-wrap">${btn}${(isCustomFase(f) || isFactoryFase(f)) ? `<button type="button" class="fase-legend-edit" onclick="openFaseModal('${f}')" title="${nl("Editar categoría","Edit category")}" aria-label="${nl("Editar categoría","Edit category")}">✎</button>` : ""}${quitar}</span>`
+      : btn;
+  }).join("");
+  return `<div class="fase-legend leyenda-bloque${mixta && !visibles.length ? " fase-legend-empty" : ""}">${head}<div class="fase-legend-fila">${chips}${mixta && !visibles.length ? `<span class="fase-legend-hint">${nl("Sin categorías todavía: aparecen solas al agregar ejercicios, o sumalas con +","No categories yet: they show up as you add exercises, or add them with +")}</span>` : ""}<button type="button" class="fase-legend-btn fase-legend-add" onclick="${addClick}" title="${addTxt}" aria-label="${addTxt}"><span class="fase-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></div></div>`;
 }
 
 function scrollToFase(routineKey, fase){
@@ -5518,13 +5727,35 @@ function renderRoutine(routineKey){
   const container = document.getElementById(`view-${routineKey}`);
   if(!r || !container) return;
 
-  // agrupar por fase en el orden FASE_ORDER, pero respetando el orden interno del array
+  // AA-4: agrupar según el modo de la leyenda (fases = orden del array; categorías = por aparición; etapas = por semana de inicio)
+  const modoLey = leyendaModo(routineKey);
+  const getG = modoLey === "etapas" ? (ex=>etapaPorId(r, ex.etapa) ? ex.etapa : "_sin") : leyendaAttr(modoLey);
+  let ordenIdx = r.exercises.map((_, i)=>i);
+  if(modoLey === "categorias"){
+    const rango = {}; let n = 0; r.exercises.forEach(ex=>{ const g = getG(ex); if(rango[g] === undefined) rango[g] = n++; });
+    ordenIdx.sort((x, y)=>(rango[getG(r.exercises[x])] - rango[getG(r.exercises[y])]) || (x - y));
+  } else if(modoLey === "etapas"){
+    const pos = {}; etapasOrdenadas(r).forEach((e, i)=>{ pos[e.id] = i; });
+    const rk = g=>(g === "_sin" ? 99999 : (pos[g] === undefined ? 99998 : pos[g]));
+    ordenIdx.sort((x, y)=>(rk(getG(r.exercises[x])) - rk(getG(r.exercises[y]))) || (x - y));
+  }
+  const actualEt = modoLey === "etapas" ? etapaActualId(r) : null;
   let exHtml = "";
   let lastFase = null;
-  r.exercises.forEach((ex, i)=>{
-    const fase = ex.fase || "fuerza";
+  ordenIdx.forEach(i=>{
+    const ex = r.exercises[i], fase = getG(ex);
     if(fase !== lastFase){
-      exHtml += `<div class="fase-divider ${fase}" id="fdiv-${routineKey}-${fase}"><span class="dot"${(isCustomFase(fase) || (isFactoryFase(fase) && faseBaseOverride(fase) && faseBaseOverride(fase).color)) ? ` style="background:${faseColorFor(fase)}"` : ""}></span>${escapeHtml(FASE_LABELS[fase] || fase)}</div>`;
+      if(modoLey === "etapas"){
+        const e = etapaPorId(r, fase);
+        if(e){
+          const color = /^#[0-9a-f]{6}$/i.test(e.color || "") ? e.color : "#5E7268", sem = etapaSemanas(e), sug = etapaSugerencia(e);
+          exHtml += `<div class="fase-divider etapa-divider" id="fdiv-${routineKey}-${fase}"><span class="dot" style="background:${color}"></span><span class="etapa-div-name">${e.icono ? escapeHtml(e.icono) + " " : ""}${escapeHtml(e.nombre)}</span>${sem ? `<span class="etapa-meta">${sem}</span>` : ""}${e.id === actualEt ? `<span class="etapa-actual-tag">${nl("Actual","Current")}</span>` : ""}${e.objetivo ? `<span class="etapa-obj">${escapeHtml(e.objetivo)}</span>` : ""}${sug ? `<span class="etapa-sug">${escapeHtml(sug)}</span>` : ""}</div>`;
+        } else {
+          exHtml += `<div class="fase-divider etapa-divider" id="fdiv-${routineKey}-_sin"><span class="dot"></span><span class="etapa-div-name">${nl("Sin etapa","No stage")}</span></div>`;
+        }
+      } else {
+        exHtml += `<div class="fase-divider ${fase}" id="fdiv-${routineKey}-${fase}"><span class="dot"${(isCustomFase(fase) || (isFactoryFase(fase) && faseBaseOverride(fase) && faseBaseOverride(fase).color)) ? ` style="background:${faseColorFor(fase)}"` : ""}></span>${escapeHtml(FASE_LABELS[fase] || fase)}</div>`;
+      }
       lastFase = fase;
     }
     exHtml += exerciseCard(ex, routineKey, i);
@@ -5545,25 +5776,28 @@ function renderRoutine(routineKey){
       </div>
     </div>
   </div>`;
-  if(routineKey === "rutinaA" && r.regresion !== undefined){
-    html += `
+  // AA-3: "Notas generales de la rutina" oculto mientras esté vacío; se abre con "+ Agregar notas generales".
+  // Si ya tiene texto (o fue abierto) se muestra siempre, así nunca se esconde información guardada.
+  if(rutinaGet(routineKey)){
+    const tieneNotas = String(r.regresion || "").trim() !== "";
+    if(tieneNotas || r.notasAbiertas){
+      html += `
     <div class="panel">
-      <div class="panel-head"><h2>Notas generales de la rutina</h2></div>
+      <div class="panel-head"><h2>Notas generales de la rutina</h2><button type="button" class="notas-ocultar" onclick="notasGeneralesOcultar('${routineKey}')" title="Ocultar (solo si está vacío)">Ocultar</button></div>
       <div class="panel-body">
         <div class="callout gold">
           <b>Regresión / palés:</b>
-          <span contenteditable="true" data-field="regresionA">${escapeHtml(r.regresion)}</span>
+          <span contenteditable="true" data-routine-field="regresion" data-routine="${routineKey}">${escapeHtml(r.regresion || "")}</span>
         </div>
       </div>
     </div>`;
-  }
-  if(routineKey !== "rutinaA" && rutinaKeyFromView(routineKey) !== null && !(routineKey === "rutinaB")){
-    html += `
-    <div class="panel"><div class="panel-head"><h2>Notas generales de la rutina</h2></div><div class="panel-body"><div class="callout gold"><b>Regresión / palés:</b>
-      <span contenteditable="true" data-routine-field="regresion" data-routine="${routineKey}">${escapeHtml(r.regresion || "")}</span></div></div></div>`;
+    } else {
+      html += `<div class="notas-add-wrap"><button type="button" class="notas-add-btn" onclick="notasGeneralesAbrir('${routineKey}')">+ Agregar notas generales</button></div>`;
+    }
   }
   html += rutinaPersonalPanel(routineKey, r);
   container.innerHTML = html;
+  if(modoLey !== "fases") container.querySelectorAll(".ex-card .ex-num").forEach((n, k)=>{ n.textContent = k + 1; });
   attachEditableHandlers(container);
   reprocessEmbeds();
   initPanelSearch(routineKey);
@@ -5787,6 +6021,7 @@ function updateAddExDraftAndRerender(field, value){
 }
 function renderAddExerciseModalHtml(){
   const d = _addExDraft;
+  const esVozAdd = rutinaTipo(_addExRoutine) === "voz";
   const faseOpts = FASE_ORDER.map(f=>`<option value="${f}" ${f===d.fase?"selected":""}>${escapeHtml(FASE_LABELS[f])}</option>`).join("");
 
   let subtipoHtml = "";
@@ -5832,6 +6067,7 @@ function renderAddExerciseModalHtml(){
       </div>
       ${subtipoHtml}
 
+      ${esVozAdd ? "" : `
       <div class="add-ex-section-label">Parámetros</div>
       <div class="add-ex-stats-row">
         <label class="add-ex-field"><span>Sets</span><input type="text" value="${escapeHtml(d.series)}" placeholder="—" oninput="updateAddExDraft('series', this.value)"></label>
@@ -5887,7 +6123,7 @@ function renderAddExerciseModalHtml(){
         <span>Reglas de progresión</span>
         <textarea class="add-ex-textarea" placeholder="Principiante / Intermedio / Avanzado..." oninput="updateAddExDraft('reglasProgresion', this.value)">${escapeHtml(d.reglasProgresion)}</textarea>
       </label>
-
+`}
       <div class="add-ex-section-label">Video (opcional)</div>
       <div class="add-ex-stats-row">
         <label class="add-ex-field"><span>URL</span><input type="text" value="${escapeHtml(d.videoUrl)}" placeholder="https://..." oninput="updateAddExDraft('videoUrl', this.value)"></label>
@@ -9419,7 +9655,36 @@ function rutinaDiasAsignados(id){   // AB-3: "Lun", "Mié (mañana)"…
   return out;
 }
 let _rutFiltro = "todas";
+function notasGeneralesAbrir(key){
+  const r = rutinaGet(key); if(!r) return;
+  r.notasAbiertas = true; saveState(); renderRoutine(key);
+  const el = document.querySelector(`#view-${key} [data-routine-field="regresion"]`); if(el) el.focus();
+}
+function notasGeneralesOcultar(key){
+  const r = rutinaGet(key); if(!r) return;
+  const el = document.querySelector(`#view-${key} [data-routine-field="regresion"]`);
+  const txt = el ? el.innerText.trim() : String(r.regresion || "").trim();
+  if(txt){ alert(nl("Las notas generales tienen texto. Borralo primero si querés ocultar el panel.","The general notes have text. Delete it first if you want to hide the panel.")); return; }
+  r.regresion = ""; r.notasAbiertas = false; saveState(); renderRoutine(key);
+}
 function rutinaSetFiltro(f){ _rutFiltro = f; rutinasRender(); }
+// AA-1: editar el nombre de la rutina dentro de su tarjeta (lápiz ✎; Enter guarda, Esc cancela)
+let _rutEditNombre = null;
+function rutinaEditarNombre(id){
+  _rutEditNombre = id; rutinasRender();
+  const inp = document.getElementById("rutNombreEdit"); if(inp){ inp.focus(); inp.select(); }
+}
+function rutinaNombreKey(ev, id){
+  if(ev.key === "Enter"){ ev.preventDefault(); rutinaNombreGuardar(id, ev.target.value); }
+  else if(ev.key === "Escape"){ ev.preventDefault(); rutinaNombreCancelar(); }
+}
+function rutinaNombreGuardar(id, v){
+  if(_rutEditNombre !== id) return;
+  _rutEditNombre = null;
+  if(String(v || "").trim() !== rutinaNombre(id)) rutinaSetNombre(id, v);
+  rutinasRender();
+}
+function rutinaNombreCancelar(){ if(_rutEditNombre === null) return; _rutEditNombre = null; rutinasRender(); }
 function rutinaToggleActiva(id){
   const x = rutinasX();
   if(x.inactivas[id]) delete x.inactivas[id]; else x.inactivas[id] = true;
@@ -9492,7 +9757,10 @@ function rutinasRender(){
     const act = rutinaActiva(id), dias = rutinaDiasAsignados(id);
     const diasTxt = dias.length ? ` · Días asignados: ${dias.join(", ")}${act ? "" : " (en pausa)"}` : "";
     return `<div class="rut-card${act ? "" : " rut-off"}"><div class="rut-card-main">
-      <div class="rut-card-name">${escapeHtml(rutinaNombre(id))}
+      <div class="rut-card-name">${_rutEditNombre === id
+          ? `<input type="text" id="rutNombreEdit" class="rut-name-input" maxlength="30" value="${escapeHtml(rutinaNombre(id))}" aria-label="Nombre de la rutina" onkeydown="rutinaNombreKey(event,'${id}')" onblur="rutinaNombreGuardar('${id}', this.value)">`
+          : `${escapeHtml(rutinaNombre(id))} <button type="button" class="rut-pencil" aria-label="Editar nombre de ${escapeHtml(rutinaNombre(id))}" title="Editar nombre" onclick="rutinaEditarNombre('${id}')">✎</button>`}
+        ${(rutinaObj(id) && rutinaObj(id).tipo === "voz") ? '<span class="rut-tipo-tag">VOZ</span>' : ""}
         <span class="rut-estado ${act ? "on" : "off"}">${act ? "Activo" : "Inactivo"}</span>
         <button type="button" class="rut-switch${act ? " on" : ""}" role="switch" aria-checked="${act}" aria-label="${act ? "Desactivar" : "Activar"} ${escapeHtml(rutinaNombre(id))}" title="${act ? "Desactivar: sin pestaña ni selectores" : "Activar: vuelve a las pestañas y selectores"}" onclick="rutinaToggleActiva('${id}')"></button></div>
       <div class="rut-card-sub">${(r.exercises || []).length} ejercicios · ${logs.length} registro(s)${last ? " · último: " + escapeHtml(last) : ""}${r.ciclo ? " · " + escapeHtml(r.ciclo) : ""}${diasTxt}</div></div>
@@ -9525,11 +9793,23 @@ function rutinasRender(){
 }
 
 // ---------- crear / duplicar ----------
+let _rutNewTipo = "gym";
+function rutNewTipoSet(t){
+  _rutNewTipo = (t === "voz") ? "voz" : "gym";
+  const g = document.getElementById("rutTipoGym"), v = document.getElementById("rutTipoVoz");
+  if(g){ g.classList.toggle("on", _rutNewTipo === "gym"); g.setAttribute("aria-pressed", String(_rutNewTipo === "gym")); }
+  if(v){ v.classList.toggle("on", _rutNewTipo === "voz"); v.setAttribute("aria-pressed", String(_rutNewTipo === "voz")); }
+}
+function rutNewBaseChange(){ const w = document.getElementById("rutNewTipoWrap"), b = document.getElementById("rutNewBase"); if(w && b) w.style.display = b.value ? "none" : ""; }
 function rutinaNuevaModal(baseId){
+  _rutNewTipo = "gym";
   const opts = rutinasIdsVivas().map(i=>`<option value="${i}" ${i === baseId ? "selected" : ""}>Copia de ${escapeHtml(rutinaNombre(i))}</option>`).join("");
   rutModal(`<h3>${baseId ? "Duplicar rutina" : "Nueva rutina"}</h3>
     <label>Nombre</label><input type="text" id="rutNewNombre" maxlength="30" value="${baseId ? escapeHtml(rutinaNombre(baseId)) + " (copia)" : ""}" placeholder="Ej.: Pierna y glúteos">
-    <label>Punto de partida</label><select id="rutNewBase"><option value="">Rutina vacía</option>${opts}</select>
+    <label>Punto de partida</label><select id="rutNewBase" onchange="rutNewBaseChange()"><option value="">Rutina vacía</option>${opts}</select>
+    <div id="rutNewTipoWrap" style="${baseId ? "display:none" : ""}"><label>Tipo de rutina</label>
+      <div class="leyenda-switch rut-tipo-switch" role="group" aria-label="Tipo de rutina"><button type="button" id="rutTipoGym" class="on" aria-pressed="true" onclick="rutNewTipoSet('gym')">GYM</button><button type="button" id="rutTipoVoz" aria-pressed="false" onclick="rutNewTipoSet('voz')">VOZ</button></div>
+      <p class="rut-hint" id="rutTipoHint">GYM: sets, reps, descansos, notas y videos. VOZ: solo videos por ahora.</p></div>
     <label>Qué copiar (si partís de una existente)</label>${rutPartesHtml("rutNew")}
     <div class="rut-modal-act"><button onclick="rutModalClose()">Cancelar</button><button class="rut-primary" onclick="rutinaCrear()">Crear</button></div>`,
     ()=>{ const i = document.getElementById("rutNewNombre"); if(i){ i.focus(); i.select(); } });
@@ -9548,6 +9828,7 @@ function rutEmpaquetar(id, p){
       if(!p.pe){ RUT_EX_PERSONALES.forEach(k=>delete ex[k]); if(ex.stats) ["peso","pesoUsado"].forEach(k=>delete ex.stats[k]); }
       return ex;
     });
+    if(Array.isArray(r.etapas) && r.etapas.length) out.etapas = JSON.parse(JSON.stringify(r.etapas));
     out.partes.push("ejercicios");
   }
   if(p.tx){ out.title = r.title; out.desc = r.desc; out.regresion = r.regresion || ""; out.partes.push("textos"); }
@@ -9557,6 +9838,7 @@ function rutEmpaquetar(id, p){
 }
 function rutAplicar(item, pack, p, nuevoId){
   if(p.ej && pack.exercises) item.exercises = JSON.parse(JSON.stringify(pack.exercises)).map(ex=>{ ex.lid = uid("x"); return ex; });
+  if(p.ej && Array.isArray(pack.etapas)) item.etapas = JSON.parse(JSON.stringify(pack.etapas));
   if(p.tx){ if(pack.title !== undefined) item.title = pack.title; if(pack.desc !== undefined) item.desc = pack.desc; if(pack.regresion !== undefined) item.regresion = pack.regresion; }
   if(p.pe){ item.fechaInicio = pack.fechaInicio || ""; item.ciclo = pack.ciclo || ""; item.notaPersonal = pack.notaPersonal || ""; }
   if(p.lg && pack.logs && pack.logs.length){
@@ -9566,7 +9848,7 @@ function rutAplicar(item, pack, p, nuevoId){
 }
 function rutNuevoItem(nombre){
   const x = rutinasX(); const id = uid("r").replace("r_", "r");
-  x.items[id] = { id, nombre, title: nombre, desc: "", regresion: "", exercises: [], fechaInicio: "", ciclo: "", notaPersonal: "", creada: new Date().toISOString().slice(0,10) };
+  x.items[id] = { id, nombre, title: nombre, desc: "", regresion: "", exercises: [], leyendaMixta: true, leyendaExtra: [], fechaInicio: "", ciclo: "", notaPersonal: "", creada: new Date().toISOString().slice(0,10) };
   x.order.push(id); return id;
 }
 function rutinaCrear(){
@@ -9574,6 +9856,8 @@ function rutinaCrear(){
   if(!nombre){ alert("Escribí un nombre para la rutina."); return; }
   const base = document.getElementById("rutNewBase").value, p = rutPartes("rutNew");
   const id = rutNuevoItem(nombre);
+  const baseObj = base ? rutinaObj(base) : null;
+  if(baseObj ? baseObj.tipo === "voz" : _rutNewTipo === "voz") rutinaItem(id).tipo = "voz";
   if(base){ const pack = rutEmpaquetar(base, p); rutAplicar(rutinaItem(id), pack, p, id); if(!p.tx) rutinaItem(id).title = nombre; }
   saveState(); rutModalClose(); rutinaApplyNames(); renderRoutine("rutinaX_" + id);
   try{ if(document.getElementById("newLogDate")) saveRegistroDraft(); renderRegistro(); }catch(e){}
