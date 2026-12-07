@@ -2113,6 +2113,14 @@
     font-family: var(--font-body); font-size:13.5px; width:100%;
   }
   .add-ex-field input:focus, .add-ex-field select:focus{ outline:none; border-color: var(--coral); }
+  .add-ex-fase-row{ display:flex; gap:6px; align-items:stretch; }
+  .add-ex-fase-row select{ flex:1; min-width:0; }
+  .add-ex-fase-plus{
+    flex:0 0 auto; width:36px; border-radius:8px; cursor:pointer;
+    border:1px solid var(--line, rgba(255,255,255,.18)); background:rgba(255,255,255,.04);
+    color:var(--coral); font-size:18px; line-height:1; font-family:inherit;
+  }
+  .add-ex-fase-plus:hover{ border-color:var(--coral); background:rgba(255,107,91,.12); }
   .add-ex-stats-row{ display:flex; gap:10px; }
   .add-ex-stats-row .add-ex-field{ flex:1; }
   .add-ex-stats-row .add-ex-field input{ text-align:center; }
@@ -3530,7 +3538,7 @@ function openFaseModal(id){
   document.getElementById("faseModalOverlay").classList.add("open");
   const inp = document.getElementById("faseName"); if(inp) inp.focus();
 }
-function closeFaseModal(){ document.getElementById("faseModalOverlay").classList.remove("open"); _faseDraft = null; _leyendaTarget = null; }
+function closeFaseModal(){ document.getElementById("faseModalOverlay").classList.remove("open"); _faseDraft = null; _leyendaTarget = null; _faseFromAddEx = false; }
 function faseDraftSet(k, v){ if(!_faseDraft) return; _faseDraft[k] = v; renderFaseModal(k === "label"); }
 function faseEmojiPickerHtml(d){
   const pack = (typeof EMOJI_PACK !== "undefined" && EMOJI_PACK) ? EMOJI_PACK : null;
@@ -3610,6 +3618,7 @@ function saveFaseModal(){
     const c = STATE.fasesCustom.find(x=>x.id === d.id); if(c){ c.label = label; c.color = d.color; c.icon = d.icon; }
   } else {
     const nid = uid("fase"); STATE.fasesCustom.push({ id: nid, label, color: d.color, icon: d.icon });
+    if(_faseFromAddEx && _addExDraft){ _addExDraft.fase = nid; _addExDraft.estiramientoTipo = ""; _addExDraft.isoTipo = ""; _faseReturnId = nid; }
     const tr = _leyendaTarget && leyendaMixtaDe(_leyendaTarget);
     if(tr){ const kx = leyendaExtraKey(leyendaModo(_leyendaTarget)); if(!Array.isArray(tr[kx])) tr[kx] = []; tr[kx].push(nid); }
   }
@@ -3618,7 +3627,9 @@ function saveFaseModal(){
   closeFaseModal();
   applyCustomFases();
   rerenderRoutines();
+  if(_faseReturnId){ _faseReturnId = null; if(_addExDraft) rerenderAddExModalBody(); }
 }
+let _faseReturnId = null;
 function resetFaseBase(id){
   if(STATE.fasesBase) delete STATE.fasesBase[id];
   saveState();
@@ -6009,6 +6020,20 @@ function rerenderAddExModalBody(){
 function updateAddExDraft(field, value){
   _addExDraft[field] = value;
 }
+// AA-6: crear una categoría nueva desde "Nuevo ejercicio". Abre el creador de
+// categorías encima; al guardar, la categoría queda elegida en el formulario
+// (lo ya tipeado no se pierde) y se suma a la leyenda de esa rutina.
+let _faseFromAddEx = false;
+function addExFaseChange(value){
+  if(value === "__nueva__"){ rerenderAddExModalBody(); addExNuevaFase(); return; }
+  updateAddExDraftAndRerender('fase', value);
+}
+function addExNuevaFase(){
+  if(!_addExDraft) return;
+  openFaseModal();
+  _faseFromAddEx = true;
+  _leyendaTarget = _addExRoutine;
+}
 function updateAddExDraftAndRerender(field, value){
   _addExDraft[field] = value;
   if(field === "isoTipo" && value && !_addExDraft.notasAclaracion.trim()){
@@ -6062,7 +6087,10 @@ function renderAddExerciseModalHtml(){
       <div class="add-ex-stats-row">
         <label class="add-ex-field">
           <span>Fase</span>
-          <select onchange="updateAddExDraftAndRerender('fase', this.value)">${faseOpts}</select>
+          <span class="add-ex-fase-row">
+            <select onchange="addExFaseChange(this.value)">${faseOpts}<option value="__nueva__">＋ Crear categoría nueva…</option></select>
+            <button type="button" class="add-ex-fase-plus" onclick="addExNuevaFase()" title="Crear categoría nueva" aria-label="Crear categoría nueva">＋</button>
+          </span>
         </label>
       </div>
       ${subtipoHtml}
