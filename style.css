@@ -3003,3 +3003,11 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .log-tiempo{ padding:0 16px 10px; }
 .log-tiempo label{ font-size:10px; text-transform:uppercase; color:var(--text-dim); font-weight:700; display:block; }
 .log-tiempo .v{ font-size:13.5px; }
+
+/* AA-10: la tarjeta de registro (formulario nuevo, edición e historial) se vuelve negra al marcar "Exceso de sueño" */
+.log-entry.exc-black, .panel.exc-black{ background:#000; border-color:#2b2b2b; transition: background .25s, border-color .25s; }
+.exc-black .log-entry-head, .exc-black.panel > .panel-head{ background:#0c0c0c; border-color:#2b2b2b; }
+.exc-black .log-field .v, .exc-black .log-notes .v{ background:#141414; }
+.exc-black .form-field input, .exc-black .form-field select, .exc-black .form-field textarea, .exc-black .exc-f input[type=number], .exc-black .exc-f input[type=time]{ background:#141414; border-color:#2e2e2e; }
+.exc-black .exc-box{ border-color:#2e2e2e; }
+.exc-black .scale-dot:not(.active){ background:#0c0c0c; border-color:#2e2e2e; }
