@@ -2972,3 +2972,34 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .rut-tipo-switch button{ font-size:12px; padding:6px 16px; }
 .rut-tipo-tag{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; border:1px solid var(--line-soft); font-size:10px; letter-spacing:.1em; font-weight:700; color:var(--text-soft); vertical-align:2px; }
 .ex-card-voz .ex-notes-row{ margin-top:6px; }
+/* AA-7: bloque "Aficiones" en Rutinas (selector GYM | Música) */
+.rut-aficiones{ border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px 14px; margin:0 0 14px; background:rgba(255,255,255,.02); }
+.rut-afi-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.rut-afi-head .rut-sub{ margin:0; }
+.rut-afi-switch button{ font-size:12.5px; padding:6px 16px; }
+.rut-afi-switch button span{ opacity:.7; margin-left:3px; font-variant-numeric:tabular-nums; }
+/* AA-8: selector de afición del Tracker de constancia */
+.reg-afi-row{ display:flex; justify-content:flex-start; margin:0 0 14px; }
+.reg-afi-row .rut-afi-switch button span{ opacity:.7; margin-left:3px; font-variant-numeric:tabular-nums; }
+/* AA-9: pestañas Desafíos y Hábitos */
+.met-card{ border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px; margin:0 0 10px; background:rgba(255,255,255,.02); }
+.met-card.editing{ border-color:var(--coral); }
+.met-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.met-name{ font-weight:600; font-size:15px; overflow-wrap:anywhere; }
+.met-est{ font-size:11.5px; padding:3px 10px; border-radius:999px; border:1px solid var(--line-soft); white-space:nowrap; }
+.met-est-en-curso, .met-est-en-formacion{ color:var(--teal); border-color:var(--teal); }
+.met-est-cumplido, .met-est-formado{ color:#6FCF97; border-color:#6FCF97; }
+.met-est-abandonado{ color:var(--coral); border-color:var(--coral); }
+.met-fechas{ font-size:12.5px; color:var(--text-dim); margin:4px 0 0; }
+.met-desc{ font-size:13.5px; margin:8px 0 0; line-height:1.45; overflow-wrap:anywhere; }
+.met-actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+.met-btn, .met-sel{ font:inherit; font-size:12.5px; padding:6px 12px; border-radius:8px; border:1px solid var(--line-soft); background:var(--surface-2); color:inherit; cursor:pointer; }
+.met-del{ color:var(--coral); }
+/* AH-1: entrenamiento del día (hora de inicio/fin) — marcos sutiles */
+.tiempo-box{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 12px; border:1px solid rgba(255,255,255,.06); border-radius:10px; background:rgba(255,255,255,.012); }
+.tiempo-box input[type="time"]{ width:auto; min-width:0; padding:6px 8px; border:1px solid rgba(255,255,255,.07); background:transparent; box-shadow:none; color:inherit; }
+.tiempo-sep{ opacity:.45; }
+.tiempo-dur{ margin-left:auto; font-size:13px; font-weight:600; color:var(--teal); }
+.log-tiempo{ padding:0 16px 10px; }
+.log-tiempo label{ font-size:10px; text-transform:uppercase; color:var(--text-dim); font-weight:700; display:block; }
+.log-tiempo .v{ font-size:13.5px; }
