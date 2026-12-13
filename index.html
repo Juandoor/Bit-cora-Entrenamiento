@@ -3030,6 +3030,26 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .exc-black .form-field input, .exc-black .form-field select, .exc-black .form-field textarea, .exc-black .exc-f input[type=number], .exc-black .exc-f input[type=time]{ background:#141414; border-color:#2e2e2e; }
 .exc-black .exc-box{ border-color:#2e2e2e; }
 .exc-black .scale-dot:not(.active){ background:#0c0c0c; border-color:#2e2e2e; }
+
+/* AA-11: desafíos — contador de horas, niveles automáticos (ecualizador neón) y Rachas */
+.des-prog{ margin:12px 0 4px; padding:12px 14px; border-radius:12px; background:#06060d; border:1px solid rgba(139,92,246,.28); }
+.des-eq{ display:flex; align-items:flex-end; gap:3px; height:58px; }
+.des-eq i{ flex:1; min-width:2px; border-radius:2px; background:rgba(139,92,246,.14); transition:background .4s, box-shadow .4s; }
+.des-eq i.on{ background:linear-gradient(180deg, hsl(calc(190 + var(--t) * 80), 95%, 62%), hsl(calc(260 + var(--t) * 20), 85%, 60%)); box-shadow:0 0 8px rgba(120,130,255,.65); }
+.des-horas{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-top:10px; font-size:13px; color:var(--text-soft); }
+.des-horas b{ font-family:var(--font-mono); font-size:22px; color:#9ad7ff; text-shadow:0 0 10px rgba(110,170,255,.6); }
+.des-horas span{ font-size:12px; color:var(--text-dim); }
+.des-dias{ display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--text-soft); margin-top:4px; }
+.des-dias b{ color:var(--text); }
+.des-nivs{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.des-niv{ display:flex; flex-direction:column; align-items:center; min-width:62px; padding:5px 10px; border-radius:10px; font-size:11.5px; border:1px solid rgba(255,255,255,.08); color:var(--text-dim); background:rgba(255,255,255,.02); }
+.des-niv small{ font-size:10px; opacity:.8; }
+.des-niv.ok{ color:#fff; border-color:#8B5CF6; background:linear-gradient(135deg, rgba(139,92,246,.45), rgba(56,189,248,.35)); box-shadow:0 0 12px rgba(139,92,246,.5); }
+.des-rh{ margin:18px 0 8px; font-size:14px; }
+.des-dot{ display:inline-block; width:14px; height:14px; border-radius:50%; margin:0 3px; border:1px solid rgba(255,255,255,.14); background:transparent; }
+.des-dot.hecho{ background:linear-gradient(135deg,#8B5CF6,#38BDF8); border-color:transparent; box-shadow:0 0 6px rgba(120,130,255,.6); }
+.des-dot.hoy{ border-color:#38BDF8; box-shadow:0 0 6px rgba(56,189,248,.6); }
+.des-int{ font-size:12px; color:var(--text-dim); margin-top:6px; }
 </style>
 </head>
 
@@ -8523,6 +8543,7 @@ function trackerRachasRender(){
   box.innerHTML = `<h3>🔥 Rachas <span class="rut-chip">${lst.length}</span></h3>
     <p class="rut-hint">Cada vez que cambia el inicio o el fin del ciclo del Tracker, el ciclo anterior se guarda acá con su porcentaje y todos sus días.</p>
     ${lst.length ? `<div class="reg-pap-list racha-list">${lst.map(card).join("")}</div>` : `<div class="rut-empty">Todavía no hay ciclos archivados.</div>`}
+    ${desRachasHtml()}
     <div class="rut-modal-act"><button type="button" class="rut-primary" onclick="rutModalClose()">Cerrar</button></div>`;
 }
 function trackerRachaBorrar(id){
@@ -11008,19 +11029,20 @@ function metRender(k){
         <div class="form-field"><label for="${p}nombre">Nombre</label><input type="text" id="${p}nombre" maxlength="120" placeholder="${c.phNombre}" value="${val("nombre")}"></div>
         <div class="form-field"><label for="${p}estado">Estado</label><select id="${p}estado">${c.estados.map(s=>`<option value="${s}" ${((e && e.estado) || c.inicial) === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
       </div>
-      <div class="form-grid">
+      ${k === "desafios" ? desFormFechasHtml(p, e) : `<div class="form-grid">
         <div class="form-field"><label>Fecha de inicio</label>${dateTextFieldHtml(p + "ini", e ? e.inicio : "")}</div>
         <div class="form-field"><label>${c.finLbl}</label>${dateTextFieldHtml(p + "fin", e ? e.fin : "")}</div>
-      </div>
+      </div>`}
       <div class="form-field"><label for="${p}desc">Descripción</label><textarea id="${p}desc" placeholder="${c.phDesc}">${val("descripcion")}</textarea></div>
       <div class="met-actions"><button class="primary-btn" type="button" onclick="metSave('${k}')">${e ? "Guardar cambios" : "Crear " + c.uno}</button>${e ? `<button type="button" class="met-btn" onclick="metCancelEdit('${k}')">Cancelar</button>` : ""}</div>
     </div>
   </div>
   <div class="panel">
-    <div class="panel-head"><h2>${c.titulo}</h2><span class="count" id="${p}count"></span></div>
+    <div class="panel-head"><h2>${c.titulo}</h2><span class="count" id="${p}count"></span>${k === "desafios" ? `<button type="button" class="met-btn" onclick="trackerRachasModal()">🔥 Rachas</button>` : ""}</div>
     <div class="panel-body" id="${p}list"></div>
   </div>`;
   metRefreshList(k);
+  if(k === "desafios") desBindForm(p);
 }
 function metFechasTxt(it){
   const a = it.inicio ? dateIsoToText(it.inicio) : "", b = it.fin ? dateIsoToText(it.fin) : "";
@@ -11037,9 +11059,11 @@ function metRefreshList(k){
       <div class="met-top"><div class="met-name">${escapeHtml(it.nombre)}</div><span class="met-est met-est-${metEstadoSlug(it.estado)}">${escapeHtml(it.estado)}</span></div>
       <div class="met-fechas">${metFechasTxt(it)}</div>
       ${it.descripcion ? `<div class="met-desc">${escapeHtml(it.descripcion).replace(/\n/g, "<br>")}</div>` : ""}
+      ${k === "desafios" ? desProgresoHtml(it) : ""}
       <div class="met-actions">
         <select class="met-sel" aria-label="Cambiar estado" onchange="metSetEstado('${k}','${it.id}',this.value)">${c.estados.map(s=>`<option value="${s}" ${it.estado === s ? "selected" : ""}>${s}</option>`).join("")}</select>
         <button type="button" class="met-btn" onclick="metEdit('${k}','${it.id}')">Editar</button>
+        ${k === "desafios" && it.inicio && it.duracionDias ? `<button type="button" class="met-btn" onclick="desReiniciar('${it.id}')">Reiniciar contador</button>` : ""}
         <button type="button" class="met-btn met-del" onclick="metDelete('${k}','${it.id}')">Eliminar</button>
       </div>
     </div>`).join("");
@@ -11050,9 +11074,11 @@ function metSave(k){
   if(!nombre){ alert("Escribí un nombre para el " + c.uno + "."); g("nombre").focus(); return; }
   const bad = ["ini", "fin"].map(s=>g(s + "Txt")).find(t=>t && t.value.trim() && !document.getElementById(t.id.slice(0, -3)).value);
   if(bad){ alert("Una de las fechas no es válida. Escribila como dd/mm/aaaa (por ejemplo 27/06/2026)."); bad.focus(); return; }
-  const inicio = g("ini").value || "", fin = g("fin").value || "";
+  let inicio = g("ini").value || "", fin = g("fin").value || "";
   if(inicio && fin && fin < inicio){ alert("La fecha de fin no puede ser anterior a la de inicio."); return; }
-  const datos = { nombre, descripcion: g("desc").value.trim(), inicio, fin, estado: g("estado").value };
+  let ex = {};
+  if(k === "desafios"){ const r = desLeerForm(p, inicio, fin); if(!r) return; fin = r.fin; ex = { duracionDias: r.duracionDias, unidad: r.unidad, horaInicio: r.horaInicio }; }
+  const datos = Object.assign({ nombre, descripcion: g("desc").value.trim(), inicio, fin, estado: g("estado").value }, ex);
   const list = metList(k), e = _metEditId[k] ? list.find(x=>x.id === _metEditId[k]) : null;
   if(e) Object.assign(e, datos); else list.push(Object.assign({ id: uid(k === "desafios" ? "des" : "hab"), creado: localISODate() }, datos));
   _metEditId[k] = null;
@@ -11069,6 +11095,105 @@ function metDelete(k, id){
   if(_metEditId[k] === id) _metEditId[k] = null;
   saveState();
   metRender(k);
+}
+
+// ============================================================
+// AA-11: DESAFÍOS con duración, contador de horas, niveles automáticos y Rachas.
+// Cada desafío vive en los datos del usuario (STATE.desafios). Lo único compartido es
+// DESAFIO_PLANTILLA (data.js): las preguntas/parámetros que la app plantea al crear uno.
+// Campos propios del desafío: duracionDias, unidad ("dias"|"semanas"), horaInicio ("HH:MM"), intentos[].
+// ============================================================
+function desPl(){ return (typeof DESAFIO_PLANTILLA !== "undefined" && DESAFIO_PLANTILLA) ? DESAFIO_PLANTILLA : {}; }
+function desSumarDias(iso, n){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return localISODate(d); }
+function desDiffDias(a, b){ return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000); }
+function desAhoraHHMM(){ const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function desFormFechasHtml(p, e){
+  const pl = desPl(), q = pl.preguntas || {};
+  let total = e && e.duracionDias ? e.duracionDias : (e && e.inicio && e.fin ? desDiffDias(e.inicio, e.fin) + 1 : (pl.duracionPorDefecto || 14));
+  const unidad = e && e.unidad ? e.unidad : (pl.unidadPorDefecto || "dias");
+  const enSem = unidad === "semanas" && total % 7 === 0, val = enSem ? total / 7 : total;
+  const hint = (t)=>t ? `<small class="field-hint">${escapeHtml(t)}</small>` : "";
+  return `<div class="form-grid">
+        <div class="form-field"><label>Duración</label><div class="tracker-dur"><input type="number" id="${p}durN" min="1" value="${val}"><select id="${p}durU" aria-label="Unidad de la duración"><option value="dias" ${enSem ? "" : "selected"}>días</option><option value="semanas" ${enSem ? "selected" : ""}>semanas</option></select></div>${hint(q.duracion)}</div>
+        <div class="form-field"><label>Fecha de inicio</label>${dateTextFieldHtml(p + "ini", e ? e.inicio : "")}${hint(q.inicio)}</div>
+        <div class="form-field"><label for="${p}hora">Hora de inicio (opcional)</label><input type="time" id="${p}hora" value="${escapeHtml((e && e.horaInicio) || "")}">${hint(q.hora)}</div>
+        <div class="form-field"><label>Fecha de fin</label>${dateTextFieldHtml(p + "fin", e ? e.fin : "")}<small class="field-hint">Se calcula sola con el inicio y la duración.</small></div>
+      </div>`;
+}
+function desBindForm(p){
+  const g = id=>document.getElementById(p + id);
+  const n = g("durN"), u = g("durU"), ini = g("ini"), iniT = g("iniTxt"), fin = g("fin"), finT = g("finTxt");
+  if(!n || !u || !ini || !fin) return;
+  const setFin = (iso)=>{ fin.value = iso || ""; if(finT){ finT.value = iso ? dateIsoToText(iso) : ""; finT.classList.remove("invalid"); } };
+  const calcFin = ()=>{ const k = parseInt(n.value, 10); if(!ini.value || !k || k < 1) return; setFin(desSumarDias(ini.value, k * (u.value === "semanas" ? 7 : 1) - 1)); };
+  const calcDur = ()=>{ if(!ini.value || !fin.value || fin.value < ini.value) return; const d = desDiffDias(ini.value, fin.value) + 1; if(u.value === "semanas" && d % 7 === 0) n.value = d / 7; else { u.value = "dias"; n.value = d; } };
+  n.addEventListener("input", calcFin); u.addEventListener("change", calcFin);
+  if(iniT) iniT.addEventListener("input", calcFin); ini.addEventListener("change", calcFin);
+  if(finT) finT.addEventListener("input", calcDur); fin.addEventListener("change", calcDur);
+  if(!fin.value) calcFin();
+}
+function desLeerForm(p, inicio, fin){
+  const g = id=>document.getElementById(p + id);
+  const n = parseInt(g("durN").value, 10), u = g("durU").value === "semanas" ? "semanas" : "dias";
+  let hora = (g("hora").value || "").trim();
+  if(!hora && inicio) hora = (inicio === localISODate()) ? desAhoraHHMM() : "00:00";
+  if(inicio && fin){ const d = desDiffDias(inicio, fin) + 1; return { fin, duracionDias: d, unidad: (u === "semanas" && d % 7 === 0) ? "semanas" : "dias", horaInicio: hora }; }
+  if(!n || n < 1){ alert("Indicá cuánto dura el desafío (un número de días o semanas)."); g("durN").focus(); return null; }
+  const total = n * (u === "semanas" ? 7 : 1);
+  return { fin: inicio ? desSumarDias(inicio, total - 1) : fin, duracionDias: total, unidad: u, horaInicio: hora };
+}
+function desProgreso(it){
+  if(!it || !it.inicio || !it.duracionDias) return null;
+  const total = it.duracionDias, horasTot = total * 24, ini = new Date(it.inicio + "T" + (it.horaInicio || "00:00") + ":00").getTime();
+  const crudas = (Date.now() - ini) / 3600000, horas = Math.max(0, Math.min(horasTot, crudas));
+  const pct = horasTot ? horas / horasTot * 100 : 0, comp = Math.min(total, Math.floor(horas / 24));
+  const porc = (desPl().niveles && desPl().niveles.porcentajes) || [25, 50, 75, 100];
+  const niveles = porc.map((pc, i)=>({ n: i + 1, pc, h: Math.round(horasTot * pc / 100), ok: horas + 1e-6 >= horasTot * pc / 100 }));
+  return { total, horasTot, horas, pct, comp, falta: total - comp, niveles, nivel: niveles.filter(x=>x.ok).length, empezo: crudas >= 0, fin: horas >= horasTot };
+}
+function desProgresoHtml(it){
+  const pr = desProgreso(it); if(!pr) return "";
+  const N = 30, lit = Math.round(pr.pct / 100 * N);
+  const bars = Array.from({ length: N }, (_, i)=>{ const h = 28 + Math.round(72 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))); return `<i class="${i < lit ? "on" : ""}" style="height:${h}%;--t:${i / (N - 1)}"></i>`; }).join("");
+  const chips = pr.niveles.map(x=>`<span class="des-niv${x.ok ? " ok" : ""}" title="${x.pc} % del desafío">Nivel ${x.n}<small>${x.h} h</small></span>`).join("");
+  const estado = !pr.empezo ? `Empieza el ${dateIsoToText(it.inicio)}${it.horaInicio ? " a las " + escapeHtml(it.horaInicio) : ""}` : (pr.fin ? "¡Desafío completado!" : `Día ${pr.comp + 1} de ${pr.total}`);
+  return `<div class="des-prog" data-id="${it.id}">
+    <div class="des-eq" aria-hidden="true">${bars}</div>
+    <div class="des-horas"><div><b>${Math.floor(pr.horas)}</b> h de ${pr.horasTot} h</div><span>${estado}</span></div>
+    <div class="des-dias"><span>Completados <b>${pr.comp}</b></span><span>Faltan <b>${pr.falta}</b></span><span>${Math.round(pr.pct)} %</span></div>
+    <div class="des-nivs">${chips}</div>
+  </div>`;
+}
+function desActualizarVivo(){
+  try{
+    document.querySelectorAll(".des-prog[data-id]").forEach(el=>{
+      const it = metList("desafios").find(x=>x.id === el.dataset.id); if(it) el.outerHTML = desProgresoHtml(it);
+    });
+  }catch(e){}
+}
+setInterval(desActualizarVivo, 30000);
+function desReiniciar(id){
+  const it = metList("desafios").find(x=>x.id === id), pr = desProgreso(it); if(!it || !pr) return;
+  if(!confirm(`Se reinicia el contador de «${it.nombre}» desde ahora. El intento actual (${pr.comp} de ${pr.total} días completados) queda guardado en Rachas. ¿Continuar?`)) return;
+  if(!Array.isArray(it.intentos)) it.intentos = [];
+  it.intentos.push({ inicio: it.inicio, horaInicio: it.horaInicio || "00:00", reinicio: localISODate(), horas: Math.floor(pr.horas), diasCompletados: pr.comp, total: pr.total });
+  it.inicio = localISODate(); it.horaInicio = desAhoraHHMM(); it.fin = desSumarDias(it.inicio, pr.total - 1); it.estado = "En curso";
+  saveState(); metRender("desafios");
+}
+function desRachasHtml(){
+  const lst = metList("desafios").filter(it=>it.inicio && it.duracionDias);
+  const card = it=>{
+    const pr = desProgreso(it), weeks = [];
+    for(let i = 0; i < pr.total; i += 7) weeks.push(Array.from({ length: Math.min(7, pr.total - i) }, (_, j)=>i + j));
+    const grid = weeks.map((w, wi)=>`<div class="racha-week"><span class="racha-wl">S${wi + 1}</span>${w.map(d=>`<span class="des-dot ${d < pr.comp ? "hecho" : (d === pr.comp && pr.empezo && !pr.fin ? "hoy" : "")}" title="Día ${d + 1}"></span>`).join("")}</div>`).join("");
+    const ints = (it.intentos || []).slice().reverse().map(a=>`<div class="des-int">Intento anterior: ${a.diasCompletados} de ${a.total} días completados (${a.horas} h) · ${dateIsoToText(a.inicio)} → ${dateIsoToText(a.reinicio)}</div>`).join("");
+    return `<div class="racha-card"><div class="racha-head"><div><div class="racha-name">${escapeHtml(it.nombre)}</div>
+      <div class="reg-pap-sub">${dateIsoToText(it.inicio)} → ${dateIsoToText(it.fin)} · ${trackerDurTxt(pr.total)}</div></div><div class="racha-pct">${Math.round(pr.pct)}%</div></div>
+      <div class="tracker-progress-bar"><div class="tracker-progress-fill" style="width:${pr.pct}%"></div></div>
+      <div class="racha-stats"><span>${pr.comp} de ${pr.total} días completados</span><span>Faltan ${pr.falta}</span><span>Nivel ${pr.nivel} de ${pr.niveles.length}</span></div>
+      <div class="racha-grid">${grid}</div>${ints}</div>`;
+  };
+  return `<h4 class="des-rh">Desafíos</h4>` + (lst.length ? `<div class="reg-pap-list racha-list">${lst.map(card).join("")}</div>` : `<div class="rut-empty">Los desafíos con fecha de inicio y duración aparecen acá, con los días completados y los que faltan.</div>`);
 }
 
 function saveWeekly(){
