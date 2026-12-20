@@ -966,7 +966,7 @@
   /* ===== Centro de notificaciones (vidrio translúcido) ===== */
   .notif-center{ position:fixed; left:20px; bottom:56px; z-index:125; font-family: var(--font-body); }
   .notif-launcher{
-    position:relative; width:46px; height:46px; border-radius:50%; cursor:pointer;
+    position:relative; width:48px; height:48px; border-radius:50%; cursor:pointer;   /* AC-3: mismo tamaño que los otros dos botones de la izquierda */
     display:grid; place-items:center; color: var(--text);
     background: rgba(30,43,37,0.72); border:1px solid rgba(255,255,255,0.16);
     -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
@@ -3031,3 +3031,32 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .des-dot.hecho{ background:linear-gradient(135deg,#8B5CF6,#38BDF8); border-color:transparent; box-shadow:0 0 6px rgba(120,130,255,.6); }
 .des-dot.hoy{ border-color:#38BDF8; box-shadow:0 0 6px rgba(56,189,248,.6); }
 .des-int{ font-size:12px; color:var(--text-dim); margin-top:6px; }
+
+/* AA-12: tarjeta compacta de desafío + pantalla propia */
+.met-card-link{ cursor:pointer; }
+.met-card-link:hover{ border-color:rgba(139,92,246,.55); }
+.des-mini{ margin:10px 0 0; }
+.des-mini-bar{ height:6px; border-radius:3px; background:rgba(139,92,246,.16); overflow:hidden; }
+.des-mini-bar i{ display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#8B5CF6,#38BDF8); }
+.des-mini-txt{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-dim); margin-top:5px; }
+.rut-modal.des-pantalla{ width:min(760px,100%); max-height:94vh; }
+.des-pant-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.des-pant-top h3{ margin:0 0 4px; overflow-wrap:anywhere; }
+.des-nivcards{ display:flex; flex-direction:column; gap:8px; }
+.des-nivcard{ border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:10px 12px; background:rgba(255,255,255,.02); }
+.des-nivcard.ok{ border-color:#8B5CF6; background:linear-gradient(135deg, rgba(139,92,246,.22), rgba(56,189,248,.14)); }
+.des-nivcard-top{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--text-soft); }
+.des-nivcard-top b{ color:var(--text); font-size:13.5px; }
+.des-nivcard-top em{ margin-left:auto; font-style:normal; font-size:11.5px; color:var(--text-dim); }
+.des-nivcard.ok .des-nivcard-top em{ color:#9ad7ff; }
+.des-obj{ width:100%; margin-top:8px; background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:8px 10px; font-size:13.5px; font-family:inherit; resize:vertical; box-sizing:border-box; }
+
+/* AA-13: tramo "sin negrita" dentro de títulos, encabezados de tabla o negritas de las notas */
+div.notas-rich .nb, .rich-html .nb, .log-notes .nb{ font-weight:400 !important; }
+
+/* AC-1: Me acosté / Me levanté bajo "Sueño (horas)" */
+.sueno-box{ margin-top:8px; }
+.sueno-box label{ display:inline; margin:0; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; opacity:.7; }
+
+/* AC-2: sugerencia automática del registro de autocontrol */
+.ac-nivel-sug{ margin-top:6px; font-size:12px; color:var(--teal); line-height:1.4; }

@@ -985,7 +985,7 @@
   /* ===== Centro de notificaciones (vidrio translúcido) ===== */
   .notif-center{ position:fixed; left:20px; bottom:56px; z-index:125; font-family: var(--font-body); }
   .notif-launcher{
-    position:relative; width:46px; height:46px; border-radius:50%; cursor:pointer;
+    position:relative; width:48px; height:48px; border-radius:50%; cursor:pointer;   /* AC-3: mismo tamaño que los otros dos botones de la izquierda */
     display:grid; place-items:center; color: var(--text);
     background: rgba(30,43,37,0.72); border:1px solid rgba(255,255,255,0.16);
     -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
@@ -3050,6 +3050,35 @@ html.tut-lock, html.tut-lock body{ overflow:hidden !important; }
 .des-dot.hecho{ background:linear-gradient(135deg,#8B5CF6,#38BDF8); border-color:transparent; box-shadow:0 0 6px rgba(120,130,255,.6); }
 .des-dot.hoy{ border-color:#38BDF8; box-shadow:0 0 6px rgba(56,189,248,.6); }
 .des-int{ font-size:12px; color:var(--text-dim); margin-top:6px; }
+
+/* AA-12: tarjeta compacta de desafío + pantalla propia */
+.met-card-link{ cursor:pointer; }
+.met-card-link:hover{ border-color:rgba(139,92,246,.55); }
+.des-mini{ margin:10px 0 0; }
+.des-mini-bar{ height:6px; border-radius:3px; background:rgba(139,92,246,.16); overflow:hidden; }
+.des-mini-bar i{ display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#8B5CF6,#38BDF8); }
+.des-mini-txt{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-dim); margin-top:5px; }
+.rut-modal.des-pantalla{ width:min(760px,100%); max-height:94vh; }
+.des-pant-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.des-pant-top h3{ margin:0 0 4px; overflow-wrap:anywhere; }
+.des-nivcards{ display:flex; flex-direction:column; gap:8px; }
+.des-nivcard{ border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:10px 12px; background:rgba(255,255,255,.02); }
+.des-nivcard.ok{ border-color:#8B5CF6; background:linear-gradient(135deg, rgba(139,92,246,.22), rgba(56,189,248,.14)); }
+.des-nivcard-top{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--text-soft); }
+.des-nivcard-top b{ color:var(--text); font-size:13.5px; }
+.des-nivcard-top em{ margin-left:auto; font-style:normal; font-size:11.5px; color:var(--text-dim); }
+.des-nivcard.ok .des-nivcard-top em{ color:#9ad7ff; }
+.des-obj{ width:100%; margin-top:8px; background:var(--surface-3); color:var(--text); border:1px solid var(--line-soft); border-radius:8px; padding:8px 10px; font-size:13.5px; font-family:inherit; resize:vertical; box-sizing:border-box; }
+
+/* AA-13: tramo "sin negrita" dentro de títulos, encabezados de tabla o negritas de las notas */
+div.notas-rich .nb, .rich-html .nb, .log-notes .nb{ font-weight:400 !important; }
+
+/* AC-1: Me acosté / Me levanté bajo "Sueño (horas)" */
+.sueno-box{ margin-top:8px; }
+.sueno-box label{ display:inline; margin:0; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; opacity:.7; }
+
+/* AC-2: sugerencia automática del registro de autocontrol */
+.ac-nivel-sug{ margin-top:6px; font-size:12px; color:var(--teal); line-height:1.4; }
 </style>
 </head>
 
@@ -4240,7 +4269,7 @@ const RICH_DROP = { SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,TIT
 function richClean(html){
   let doc;
   try{ doc = new DOMParser().parseFromString("<body>" + String(html || "") + "</body>", "text/html"); }catch(e){ return ""; }
-  function walk(n){
+  function walk(n, ib){
     let out = "";
     n.childNodes.forEach(function(ch){
       if(ch.nodeType === 3){
@@ -4254,11 +4283,14 @@ function richClean(html){
       if(ch.nodeType !== 1) return;
       const tag = String(ch.tagName).toUpperCase();
       if(RICH_DROP[tag]) return;
-      const inner = walk(ch);
       const st = ch.style || {};
+      const ibHijo = ib || /^(H[1-6]|TH|B|STRONG)$/.test(tag) || /^(bold|[6-9]00)$/.test(st.fontWeight || "");
+      const inner = walk(ch, ibHijo);
       if(tag === "SPAN" || tag === "FONT" || !RICH_OK[tag]){
         let r = inner;
         if(!r) return;
+        // AA-13: "no negrita" explícito dentro de un contexto en negrita (título, encabezado de tabla, <strong>): se conserva
+        if(ib && (/^(normal|[1-5]00)$/.test(st.fontWeight || "") || (ch.classList && ch.classList.contains("nb")))) r = '<span class="nb">' + r + "</span>";
         if(/^(bold|[6-9]00)$/.test(st.fontWeight || "")) r = "<strong>" + r + "</strong>";
         if(st.fontStyle === "italic") r = "<em>" + r + "</em>";
         if(/underline/.test((st.textDecorationLine || "") + (st.textDecoration || ""))) r = "<u>" + r + "</u>";
@@ -8823,6 +8855,46 @@ function acGlyph(estilo){
   return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9h28M13 13h22M17 13v24M24 13v24M31 13v24M13 37h22M10 41h28"/></svg>';
 }
 function acNivelLabel(n){ const L = AC_NIVELES.find(x=>x.n === n); return L ? _L(L.es, L.en) : ""; }
+// AC-2: el registro de autocontrol se rellena solo con los datos del día (Registro diario, desafíos y hábitos)
+let _acNivelAuto = false;   // true = el nivel marcado vino de la sugerencia (Juan lo confirma al guardar o lo cambia)
+function acSugerencia(date){
+  const logs = ((STATE.logs && STATE.logs.daily) || []).filter(l=>l.date === date);
+  const avg = k=>{ const v = logs.map(l=>parseFloat(l[k])).filter(x=>!isNaN(x)); return v.length ? v.reduce((a, b)=>a + b, 0) / v.length : null; };
+  const f = [], datos = [];
+  const en = avg("energia"); if(en != null){ f.push(Math.round(en)); datos.push("energía " + (Math.round(en * 10) / 10) + "/5"); }
+  const fa = avg("fatiga"); if(fa != null){ f.push(Math.min(5, Math.max(1, Math.round(5 - fa)))); datos.push("fatiga " + (Math.round(fa * 10) / 10) + "/5"); }
+  const sl = logs.map(l=>excesoHoras(l.sueno)).find(h=>h != null);
+  if(sl != null){ f.push(sl >= 7 && sl <= 9 ? 5 : (sl >= 6 && sl < 9.5 ? 4 : (sl >= 5 && sl < 10.5 ? 3 : (sl >= 4 ? 2 : 1)))); datos.push("sueño " + excesoFmtH(sl)); }
+  const co = avg("comidaCal"); if(co != null){ f.push(Math.round(co)); datos.push("alimentación " + (Math.round(co * 10) / 10) + "/5"); }
+  const ctx = [];
+  const rut = logs.map(l=>l.routine).filter(Boolean)[0];
+  if(rut){ const nom = ({Descanso:"Día de descanso", Otro:"Otra actividad"})[rut] || (typeof rutinaNombre === "function" ? rutinaNombre(rut) : rut); ctx.push("Rutina del día: " + nom); }
+  const des = metList("desafios").filter(it=>it.inicio && it.duracionDias && it.estado !== "Abandonado" && it.estado !== "Cumplido" && date >= it.inicio && date <= (it.fin || it.inicio))
+    .map(it=>`${it.nombre} (día ${desDiffDias(it.inicio, date) + 1} de ${it.duracionDias})`);
+  if(des.length) ctx.push("Desafíos en curso: " + des.join("; "));
+  const hab = metList("habitos").filter(it=>it.estado === "En formación" && (!it.inicio || date >= it.inicio)).map(it=>it.nombre);
+  if(hab.length) ctx.push("Hábitos en formación: " + hab.join("; "));
+  if(!f.length && !ctx.length) return null;
+  const nivel = f.length ? Math.min(5, Math.max(1, Math.round(f.reduce((a, b)=>a + b, 0) / f.length))) : null;
+  const lineas = [];
+  if(datos.length) lineas.push("Datos del día: " + datos.join(" · "));
+  ctx.forEach(x=>lineas.push(x));
+  return { nivel, datos, borrador: lineas.join("\n") + "\n\n" };
+}
+function acAutoRelleno(){
+  const hid = document.getElementById("acDate"), d = hid ? hid.value : "";
+  const sug = d ? acSugerencia(d) : null, t = document.getElementById("acDiario");
+  if(!sug){ alert(_L("No hay datos de esa fecha para autocompletar (Registro diario, desafíos u hábitos).","There is no data for that date to autofill.")); return; }
+  if(t && t.value.trim() && !confirm(_L("Se reemplaza el texto del diario por el borrador con los datos del día. ¿Continuar?","The journal text will be replaced by the draft. Continue?"))) return;
+  if(t) t.value = sug.borrador;
+  if(sug.nivel){ _acNivel = sug.nivel; _acNivelAuto = true; acPickNivelRefresh(); }
+}
+function acPickNivelRefresh(){
+  document.querySelectorAll("#acNivel button").forEach(b=> b.classList.toggle("on", Number(b.dataset.n) === _acNivel));
+  const cap = document.getElementById("acNivelCap");
+  if(cap) cap.textContent = _acNivel ? `${_acNivel}/5 · ${acNivelLabel(_acNivel)}` : _L("Sin marcar","Not set");
+  const sg = document.getElementById("acNivelSug"); if(sg && !_acNivelAuto) sg.style.display = "none";
+}
 function renderAutocontrolScreen(){
   const est = acEstilo();
   const E = AC_ESTILOS.find(x=>x.id === est);
@@ -8833,6 +8905,9 @@ function renderAutocontrolScreen(){
   const formDate = _acEditDate || today;
   const cur = editing;
   if(!_acNivel && cur) _acNivel = cur.nivel;
+  const sugAuto = (!editing) ? acSugerencia(formDate) : null;   // AC-2
+  if(sugAuto && sugAuto.nivel && !_acNivel){ _acNivel = sugAuto.nivel; _acNivelAuto = true; }
+  else if(editing || !sugAuto) _acNivelAuto = _acNivelAuto && !editing && !!_acNivel;
   const strip = [];
   for(let i=13; i>=0; i--){
     const d = isoAddDays(today, -i);
@@ -8888,11 +8963,12 @@ function renderAutocontrolScreen(){
             <label>${_L("Nivel de autocontrol (1-5)","Self-control level (1-5)")}</label>
             <div class="ac-nivel" id="acNivel">${AC_NIVELES.map(L=>`<button type="button" class="${_acNivel === L.n ? "on" : ""}" data-n="${L.n}" style="--lv:${L.n}" onclick="acPickNivel(${L.n})" title="${escapeHtml(_L(L.es, L.en))}">${L.n}</button>`).join("")}</div>
             <div class="ac-nivel-cap" id="acNivelCap">${_acNivel ? `${_acNivel}/5 · ${escapeHtml(acNivelLabel(_acNivel))}` : _L("Sin marcar","Not set")}</div>
+            ${(_acNivelAuto && sugAuto && sugAuto.datos.length) ? `<div class="ac-nivel-sug" id="acNivelSug">${_L("Sugerido según","Suggested from")} ${escapeHtml(sugAuto.datos.join(" · "))}. ${_L("Cambialo si no coincide.","Change it if it does not match.")}</div>` : ""}
           </div>
         </div>
         <div class="form-field" style="margin-bottom:14px">
-          <label>${_L("Diario personal","Personal journal")}</label>
-          <textarea id="acDiario" rows="4" placeholder="${_L("Qué situaciones pusieron a prueba tu autocontrol, qué hiciste, qué aprendiste...","Which situations tested your self-control, what you did, what you learned...")}">${escapeHtml(cur ? (cur.diario || "") : "")}</textarea>
+          <label>${_L("Diario personal","Personal journal")} <button type="button" class="ac-link" style="margin-left:8px" onclick="acAutoRelleno()">↻ ${_L("Autocompletar con los datos de la fecha","Autofill from the date's data")}</button></label>
+          <textarea id="acDiario" rows="5" placeholder="${_L("Qué situaciones pusieron a prueba tu autocontrol, qué hiciste, qué aprendiste...","Which situations tested your self-control, what you did, what you learned...")}">${escapeHtml(cur ? (cur.diario || "") : (sugAuto ? sugAuto.borrador : ""))}</textarea>
         </div>
         <button class="primary-btn" onclick="acSave()">${editing ? _L("Guardar cambios","Save changes") : _L("Guardar registro","Save entry")}</button>
         ${editing ? `<button type="button" class="ac-link" style="margin-left:12px" onclick="acCancelEdit()">${_L("Cancelar","Cancel")}</button>` : ""}
@@ -8918,6 +8994,7 @@ function acSetEstilo(id){
 }
 function acPickNivel(n){
   _acNivel = (_acNivel === n) ? 0 : n;   // tocar de nuevo el mismo nivel lo quita
+  _acNivelAuto = false;   // AC-2: ya lo eligió él
   document.querySelectorAll("#acNivel button").forEach(b=> b.classList.toggle("on", Number(b.dataset.n) === _acNivel));
   const cap = document.getElementById("acNivelCap");
   if(cap) cap.textContent = _acNivel ? `${_acNivel}/5 · ${acNivelLabel(_acNivel)}` : _L("Sin marcar","Not set");
@@ -8934,7 +9011,7 @@ function acSave(){
   const entry = { id: "ac_" + date, date, nivel: _acNivel, diario, ts: Date.now() };
   if(prev) list[list.indexOf(prev)] = entry; else list.push(entry);
   list.sort((a,b)=> a.date < b.date ? -1 : 1);
-  _acEditDate = null; _acNivel = 0;
+  _acEditDate = null; _acNivel = 0; _acNivelAuto = false;
   saveState();
   renderRegistro();
 }
@@ -8997,6 +9074,7 @@ function renderRegistro(){
         <div class="form-field" data-regfield="sueno">
           <label>Sueño (horas)</label>
           <input type="text" id="newLogSueno" placeholder="ej. 7h" oninput="excesoSugerir('new')">
+          ${suenoHorasHtml("new", "", "")}
         </div>
         <div class="form-field" data-regfield="sueno" style="grid-column:1 / -1">
           ${excesoFieldHtml("new", null)}
@@ -9133,6 +9211,26 @@ function excesoCalc(a, b){   // horas entre acostarse y levantarse (cruza median
   if(!/^\d{1,2}:\d{2}$/.test(a || "") || !/^\d{1,2}:\d{2}$/.test(b || "")) return null;
   const ta = a.split(":"), tb = b.split(":"); let d = (parseInt(tb[0], 10) * 60 + parseInt(tb[1], 10)) - (parseInt(ta[0], 10) * 60 + parseInt(ta[1], 10)); if(d <= 0) d += 1440;
   return d / 60;
+}
+// AC-1: "Me acosté" / "Me levanté" calculan solos las horas de sueño y completan el campo "Sueño (horas)"
+function suenoHorasHtml(pre, a, l){
+  const h = excesoCalc(a, l);
+  return `<div class="tiempo-box sueno-box">
+      <label for="${pre}LogSueAcost">Me acosté</label><input type="time" id="${pre}LogSueAcost" value="${escapeHtml(a || "")}" oninput="suenoAuto('${pre}')">
+      <span class="tiempo-sep">→</span>
+      <label for="${pre}LogSueLevant">Me levanté</label><input type="time" id="${pre}LogSueLevant" value="${escapeHtml(l || "")}" oninput="suenoAuto('${pre}')">
+      <span class="tiempo-dur" id="${pre}LogSueCalc">${h == null ? "" : "Dormiste " + excesoFmtH(h)}</span>
+    </div>`;
+}
+function suenoAuto(pre){
+  const g = id=>document.getElementById(pre + id);
+  const a = g("LogSueAcost"), l = g("LogSueLevant"), o = g("LogSueCalc"), inp = document.getElementById(excesoSueldoId(pre));
+  if(!a || !l) return;
+  const h = excesoCalc(a.value, l.value);
+  if(o) o.textContent = h == null ? "" : "Dormiste " + excesoFmtH(h);
+  if(h == null || !inp) return;
+  inp.value = excesoFmtH(h) + " (" + a.value + " → " + l.value + ")";
+  inp.dispatchEvent(new Event("input", { bubbles:true }));   // sugiere el exceso y guarda el borrador
 }
 function excesoFieldHtml(prefix, ex){
   ex = ex || {}; const v = k=>escapeHtml(ex[k] == null ? "" : String(ex[k]));
@@ -9284,6 +9382,8 @@ function readRegistroForm(noTrim){
     energia: en ? en.dataset.val : null,
     fatiga: fa ? fa.dataset.val : null,
     sueno: t(document.getElementById("newLogSueno").value),
+    sueAcost: (document.getElementById("newLogSueAcost") || {}).value || "",
+    sueLevant: (document.getElementById("newLogSueLevant") || {}).value || "",
     comida: t(document.getElementById("newLogComida").value),
     comidaCal: comidaRead("new").cal,
     comidaTipos: comidaRead("new").tipos,
@@ -9315,7 +9415,7 @@ function applyRegistroDraft(d){
   if(!d) return;
   const set = (id, v) => { const el = document.getElementById(id); if(el && v != null) el.value = v; };
   set("newLogDate", d.date); if(d.date != null && document.getElementById("newLogDateTxt")) dateTextFromPicker("newLogDate"); set("newLogRoutine", d.routine);
-  set("newLogSueno", d.sueno); set("newLogComida", d.comida); set("newLogNotas", d.notas); set("newLogHoraIni", d.horaInicio); set("newLogHoraFin", d.horaFin); horaCalcUpdate("new");
+  set("newLogSueno", d.sueno); set("newLogSueAcost", d.sueAcost); set("newLogSueLevant", d.sueLevant); suenoAuto && (function(){ const o = document.getElementById("newLogSueCalc"), h = excesoCalc(d.sueAcost, d.sueLevant); if(o) o.textContent = h == null ? "" : "Dormiste " + excesoFmtH(h); })(); set("newLogComida", d.comida); set("newLogNotas", d.notas); set("newLogHoraIni", d.horaInicio); set("newLogHoraFin", d.horaFin); horaCalcUpdate("new");
   comidaApply("new", d.comidaCal, d.comidaTipos);
   excesoApply("new", d.exceso || null);
   [["scaleEnergia", d.energia], ["scaleFatiga", d.fatiga]].forEach(([id, v])=>{
@@ -9380,14 +9480,22 @@ function notasHex(c){
 }
 function notasSerialize(root){
   let out = "";
-  (function walk(n){
+  (function walk(n, pb){
     n.childNodes.forEach(function(ch){
-      if(ch.nodeType === 3){ out += ch.nodeValue.replace(/\u200b/g,""); return; }
+      if(ch.nodeType === 3){
+        let tx = ch.nodeValue.replace(/\u200b/g,"");
+        // AA-13: la negrita se marca por tramo de texto según el estilo efectivo (un tramo normal dentro de <b> ya no queda en negrita)
+        if(pb && tx.trim()){ const mm = tx.match(/^(\s*)([\s\S]*?)(\s*)$/); tx = mm[1] + "**" + mm[2] + "**" + mm[3]; }
+        out += tx; return;
+      }
       if(ch.nodeType !== 1) return;
       const tag = ch.tagName;
       if(tag === "BR"){ out += "\n"; return; }
       const st = ch.style || {};
-      const bold = tag === "B" || tag === "STRONG" || /^(bold|[6-9]00)$/.test(st.fontWeight||"");
+      let bold = pb;
+      if(tag === "B" || tag === "STRONG") bold = true;
+      if(/^(bold|[6-9]00)$/.test(st.fontWeight||"")) bold = true;
+      else if(/^(normal|[1-5]00)$/.test(st.fontWeight||"") || (ch.classList && ch.classList.contains("nb"))) bold = false;
       const at = [];
       if(tag === "I" || tag === "EM" || st.fontStyle === "italic") at.push("i");
       if(tag === "U" || /underline/.test((st.textDecorationLine||"") + (st.textDecoration||""))) at.push("u");
@@ -9402,18 +9510,17 @@ function notasSerialize(root){
       }
       const block = (tag === "DIV" || tag === "P");
       if(block && out && !out.endsWith("\n")) out += "\n";
-      const keep = out; out = ""; walk(ch); let inner = out; out = keep;
+      const keep = out; out = ""; walk(ch, bold); let inner = out; out = keep;
       if(inner.trim()){
         const m = inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
         let core = m[2];
-        if(bold) core = "**" + core + "**";
         if(at.length) core = "{{" + at.join(",") + "|" + core + "}}";
         inner = m[1] + core + m[3];
       }
       out += inner;
     });
-  })(root);
-  return out.replace(/\u00a0/g, " ");
+  })(root, false);
+  return out.replace(/\*\*\*\*/g, "").replace(/\u00a0/g, " ");
 }
 (function(){
   const proto = HTMLDivElement.prototype;
@@ -10506,7 +10613,7 @@ function initRegistroForm(){
     if(dt){ dt.addEventListener("input", function(){ syncNewLogRoutine(); }); dt.addEventListener("blur", function(){ syncNewLogRoutine(); }); } }
   const dTxt = document.getElementById("newLogDateTxt");
   if(dTxt){ dTxt.addEventListener("input", saveRegistroDraft); dTxt.addEventListener("blur", saveRegistroDraft); }
-  ["newLogDate","newLogRoutine","newLogSueno","newLogComida","newLogNotas","newLogHoraIni","newLogHoraFin"].forEach(id=>{
+  ["newLogDate","newLogRoutine","newLogSueno","newLogSueAcost","newLogSueLevant","newLogComida","newLogNotas","newLogHoraIni","newLogHoraFin"].forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
     el.addEventListener("input", saveRegistroDraft);
@@ -10529,6 +10636,7 @@ function commitLog(f){
     energia: f.energia || null,
     fatiga: fatigaHas(f.fatiga) ? String(f.fatiga) : null,
     sueno: f.sueno || "", comida: f.comida || "",
+    sueAcost: (excesoCalc(f.sueAcost, f.sueLevant) != null) ? f.sueAcost : "", sueLevant: (excesoCalc(f.sueAcost, f.sueLevant) != null) ? f.sueLevant : "",
     comidaCal: f.comidaCal || null, comidaTipos: Array.isArray(f.comidaTipos) ? f.comidaTipos : [],
     notas: f.notas || ""
   });
@@ -10718,7 +10826,7 @@ function editLogHtml(e){
         </div>
         <div class="form-field"><label>Energía (1-5)</label><div class="scale-row" id="scaleEditEnergia">${dots(e.energia)}</div></div>
         <div class="form-field"><label>Fatiga / dolor muscular (0-5)</label>${fatigaScaleHtml("scaleEditFatiga", e.fatiga)}</div>
-        <div class="form-field"><label>Sueño (horas)</label><input type="text" id="editLogSueno" value="${escapeHtml(e.sueno || "")}" oninput="excesoSugerir('edit')"></div>
+        <div class="form-field"><label>Sueño (horas)</label><input type="text" id="editLogSueno" value="${escapeHtml(e.sueno || "")}" oninput="excesoSugerir('edit')">${suenoHorasHtml("edit", e.sueAcost, e.sueLevant)}</div>
         <div class="form-field" style="grid-column:1 / -1">${excesoFieldHtml("edit", e.exceso)}</div>
         <div class="form-field" style="grid-column:1 / -1">${tiempoFieldHtml("edit", e.horaInicio, e.horaFin)}</div>
         <div class="form-field" style="grid-column:1 / -1"><label>Alimentación del día</label>${comidaFieldHtml("edit", "editLogComida", e.comida, e.comidaCal, e.comidaTipos)}</div>
@@ -10771,6 +10879,8 @@ function saveEditLog(id){
   entry.energia = en ? en.dataset.val : null;
   entry.fatiga = fa ? fa.dataset.val : null;
   entry.sueno = document.getElementById("editLogSueno").value.trim();
+  { const sa = document.getElementById("editLogSueAcost").value, sl = document.getElementById("editLogSueLevant").value;   // AC-1
+    if(excesoCalc(sa, sl) != null){ entry.sueAcost = sa; entry.sueLevant = sl; } else { delete entry.sueAcost; delete entry.sueLevant; } }
   entry.comida = document.getElementById("editLogComida").value.trim();
   const cm = comidaRead("edit");
   entry.comidaCal = cm.cal || null;
@@ -11055,15 +11165,15 @@ function metRefreshList(k){
   if(cnt) cnt.textContent = list.length + " " + (list.length === 1 ? c.uno : c.plural);
   if(!list.length){ el.innerHTML = `<div class="empty-state">${c.vacio}</div>`; return; }
   el.innerHTML = list.slice().reverse().map(it=>`
-    <div class="met-card ${_metEditId[k] === it.id ? "editing" : ""}">
+    <div class="met-card ${_metEditId[k] === it.id ? "editing" : ""}${k === "desafios" && it.inicio && it.duracionDias ? " met-card-link" : ""}" ${k === "desafios" && it.inicio && it.duracionDias ? `onclick="desCardClick(event,'${it.id}')"` : ""}>
       <div class="met-top"><div class="met-name">${escapeHtml(it.nombre)}</div><span class="met-est met-est-${metEstadoSlug(it.estado)}">${escapeHtml(it.estado)}</span></div>
       <div class="met-fechas">${metFechasTxt(it)}</div>
       ${it.descripcion ? `<div class="met-desc">${escapeHtml(it.descripcion).replace(/\n/g, "<br>")}</div>` : ""}
-      ${k === "desafios" ? desProgresoHtml(it) : ""}
+      ${k === "desafios" ? desMiniHtml(it) : ""}
       <div class="met-actions">
+        ${k === "desafios" ? `<button type="button" class="met-btn met-abrir" onclick="desAbrir('${it.id}')">Abrir tracker</button>` : ""}
         <select class="met-sel" aria-label="Cambiar estado" onchange="metSetEstado('${k}','${it.id}',this.value)">${c.estados.map(s=>`<option value="${s}" ${it.estado === s ? "selected" : ""}>${s}</option>`).join("")}</select>
         <button type="button" class="met-btn" onclick="metEdit('${k}','${it.id}')">Editar</button>
-        ${k === "desafios" && it.inicio && it.duracionDias ? `<button type="button" class="met-btn" onclick="desReiniciar('${it.id}')">Reiniciar contador</button>` : ""}
         <button type="button" class="met-btn met-del" onclick="metDelete('${k}','${it.id}')">Eliminar</button>
       </div>
     </div>`).join("");
@@ -11155,19 +11265,75 @@ function desProgresoHtml(it){
   const pr = desProgreso(it); if(!pr) return "";
   const N = 30, lit = Math.round(pr.pct / 100 * N);
   const bars = Array.from({ length: N }, (_, i)=>{ const h = 28 + Math.round(72 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6))); return `<i class="${i < lit ? "on" : ""}" style="height:${h}%;--t:${i / (N - 1)}"></i>`; }).join("");
-  const chips = pr.niveles.map(x=>`<span class="des-niv${x.ok ? " ok" : ""}" title="${x.pc} % del desafío">Nivel ${x.n}<small>${x.h} h</small></span>`).join("");
   const estado = !pr.empezo ? `Empieza el ${dateIsoToText(it.inicio)}${it.horaInicio ? " a las " + escapeHtml(it.horaInicio) : ""}` : (pr.fin ? "¡Desafío completado!" : `Día ${pr.comp + 1} de ${pr.total}`);
   return `<div class="des-prog" data-id="${it.id}">
     <div class="des-eq" aria-hidden="true">${bars}</div>
     <div class="des-horas"><div><b>${Math.floor(pr.horas)}</b> h de ${pr.horasTot} h</div><span>${estado}</span></div>
     <div class="des-dias"><span>Completados <b>${pr.comp}</b></span><span>Faltan <b>${pr.falta}</b></span><span>${Math.round(pr.pct)} %</span></div>
-    <div class="des-nivs">${chips}</div>
   </div>`;
+}
+// AA-12: tarjeta compacta (mismo tamaño siempre) + pantalla propia con el tracker del desafío
+function desMiniHtml(it){
+  const pr = desProgreso(it); if(!pr) return "";
+  const txt = !pr.empezo ? `Empieza el ${dateIsoToText(it.inicio)}` : (pr.fin ? "Completado" : `Día ${pr.comp + 1} de ${pr.total}`);
+  return `<div class="des-mini" data-id="${it.id}"><div class="des-mini-bar"><i style="width:${pr.pct}%"></i></div>
+    <div class="des-mini-txt"><span>${txt}</span><span>Nivel ${pr.nivel} de ${pr.niveles.length} · ${Math.round(pr.pct)} %</span></div></div>`;
+}
+function desCardClick(ev, id){
+  if(ev.target.closest("button, select, input, textarea, a")) return;
+  desAbrir(id);
+}
+function desNivelesHtml(it){
+  const pr = desProgreso(it); if(!pr) return "";
+  const ob = Array.isArray(it.objetivos) ? it.objetivos : [];
+  return pr.niveles.map(x=>`<div class="des-nivcard${x.ok ? " ok" : ""}" data-id="${it.id}" data-n="${x.n}">
+      <div class="des-nivcard-top"><b>Nivel ${x.n}</b><span>${x.pc} % · ${x.h} h</span><em>${x.ok ? "Alcanzado" : "Pendiente"}</em></div>
+      <textarea class="des-obj" rows="2" maxlength="300" placeholder="Objetivo del nivel ${x.n}: ¿qué querés lograr para darlo por cumplido?" onblur="desObjetivoGuardar('${it.id}',${x.n - 1},this.value)">${escapeHtml(ob[x.n - 1] || "")}</textarea>
+    </div>`).join("");
+}
+function desDiasGridHtml(it){
+  const pr = desProgreso(it); if(!pr) return "";
+  const weeks = [];
+  for(let i = 0; i < pr.total; i += 7) weeks.push(Array.from({ length: Math.min(7, pr.total - i) }, (_, j)=>i + j));
+  return weeks.map((w, wi)=>`<div class="racha-week"><span class="racha-wl">S${wi + 1}</span>${w.map(d=>`<span class="des-dot ${d < pr.comp ? "hecho" : (d === pr.comp && pr.empezo && !pr.fin ? "hoy" : "")}" title="Día ${d + 1}"></span>`).join("")}</div>`).join("");
+}
+function desPantallaHtml(it){
+  const pr = desProgreso(it);
+  const ints = (it.intentos || []).slice().reverse().map(a=>`<div class="des-int">Intento anterior: ${a.diasCompletados} de ${a.total} días completados (${a.horas} h) · ${dateIsoToText(a.inicio)} → ${dateIsoToText(a.reinicio)}</div>`).join("");
+  return `<div class="des-pant-top"><div><h3>${escapeHtml(it.nombre)}</h3><div class="met-fechas">${metFechasTxt(it)}</div></div><span class="met-est met-est-${metEstadoSlug(it.estado)}">${escapeHtml(it.estado)}</span></div>
+    ${it.descripcion ? `<div class="met-desc">${escapeHtml(it.descripcion).replace(/\n/g, "<br>")}</div>` : ""}
+    ${pr ? desProgresoHtml(it) : ""}
+    <h4 class="des-rh">Días</h4><div class="racha-grid">${desDiasGridHtml(it)}</div>
+    <h4 class="des-rh">Niveles y objetivos</h4><div class="des-nivcards">${desNivelesHtml(it)}</div>
+    ${ints ? `<h4 class="des-rh">Intentos anteriores</h4>${ints}` : ""}
+    <div class="rut-modal-act"><button type="button" onclick="desReiniciar('${it.id}')">Reiniciar contador</button><button type="button" class="rut-primary" onclick="rutModalClose()">Cerrar</button></div>`;
+}
+function desAbrir(id){
+  const it = metList("desafios").find(x=>x.id === id); if(!it) return;
+  rutModal(desPantallaHtml(it), bg=>{ const m = bg.querySelector(".rut-modal"); if(m) m.classList.add("des-pantalla"); });
+}
+function desObjetivoGuardar(id, idx, texto){
+  const it = metList("desafios").find(x=>x.id === id); if(!it) return;
+  if(!Array.isArray(it.objetivos)) it.objetivos = [];
+  const t = String(texto || "").trim();
+  if((it.objetivos[idx] || "") === t) return;
+  while(it.objetivos.length <= idx) it.objetivos.push("");
+  it.objetivos[idx] = t;
+  saveState();
 }
 function desActualizarVivo(){
   try{
     document.querySelectorAll(".des-prog[data-id]").forEach(el=>{
       const it = metList("desafios").find(x=>x.id === el.dataset.id); if(it) el.outerHTML = desProgresoHtml(it);
+    });
+    document.querySelectorAll(".des-mini[data-id]").forEach(el=>{
+      const it = metList("desafios").find(x=>x.id === el.dataset.id); if(it) el.outerHTML = desMiniHtml(it);
+    });
+    document.querySelectorAll(".des-nivcard[data-id]").forEach(el=>{
+      const it = metList("desafios").find(x=>x.id === el.dataset.id), pr = desProgreso(it); if(!pr) return;
+      const nv = pr.niveles[parseInt(el.dataset.n, 10) - 1]; if(!nv) return;
+      el.classList.toggle("ok", !!nv.ok);
+      const em = el.querySelector("em"); if(em) em.textContent = nv.ok ? "Alcanzado" : "Pendiente";
     });
   }catch(e){}
 }
@@ -11179,6 +11345,7 @@ function desReiniciar(id){
   it.intentos.push({ inicio: it.inicio, horaInicio: it.horaInicio || "00:00", reinicio: localISODate(), horas: Math.floor(pr.horas), diasCompletados: pr.comp, total: pr.total });
   it.inicio = localISODate(); it.horaInicio = desAhoraHHMM(); it.fin = desSumarDias(it.inicio, pr.total - 1); it.estado = "En curso";
   saveState(); metRender("desafios");
+  if(document.querySelector(".rut-modal.des-pantalla")) desAbrir(id);
 }
 function desRachasHtml(){
   const lst = metList("desafios").filter(it=>it.inicio && it.duracionDias);
