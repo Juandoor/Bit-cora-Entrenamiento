@@ -1972,14 +1972,14 @@
      desde cualquier panel: botón circular fijo + modal con configuración
      de sets/work/rest, presets guardados y pantalla de ejecución. ===== */
   .timer-fab{
-    position: fixed; bottom: 26px; right: 22px; z-index: 60;
-    width: 54px; height: 54px; border-radius: 50%;
+    position: fixed; bottom: 30px; right: 22px; z-index: 60;
+    width: 50px; height: 50px; border-radius: 50%;
     background: var(--coral); color: #1a120d;
     border: none; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     display:flex; align-items:center; justify-content:center;
     cursor:pointer; transition: transform .15s, box-shadow .15s, background .2s;
   }
-  .timer-fab svg{ width:26px; height:26px; }
+  .timer-fab svg{ width:24px; height:24px; }
   .timer-fab:hover{ transform: scale(1.06); box-shadow: 0 8px 22px rgba(0,0,0,0.42); }
   .timer-fab:active{ transform: scale(0.96); }
   .timer-fab.phase-ready{ background: var(--gold-vivid); color:#221a06; }
@@ -2422,7 +2422,7 @@
   .timer-ctrl-btn svg{ width:22px; height:22px; }
 
   @media (max-width: 640px){
-    .timer-fab{ bottom:18px; right:16px; width:50px; height:50px; }
+    .timer-fab{ bottom:22px; right:16px; width:46px; height:46px; }
     .timer-clock{ font-size:50px; }
   }
 

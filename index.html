@@ -1991,14 +1991,14 @@
      desde cualquier panel: botón circular fijo + modal con configuración
      de sets/work/rest, presets guardados y pantalla de ejecución. ===== */
   .timer-fab{
-    position: fixed; bottom: 26px; right: 22px; z-index: 60;
-    width: 54px; height: 54px; border-radius: 50%;
+    position: fixed; bottom: 30px; right: 22px; z-index: 60;
+    width: 50px; height: 50px; border-radius: 50%;
     background: var(--coral); color: #1a120d;
     border: none; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     display:flex; align-items:center; justify-content:center;
     cursor:pointer; transition: transform .15s, box-shadow .15s, background .2s;
   }
-  .timer-fab svg{ width:26px; height:26px; }
+  .timer-fab svg{ width:24px; height:24px; }
   .timer-fab:hover{ transform: scale(1.06); box-shadow: 0 8px 22px rgba(0,0,0,0.42); }
   .timer-fab:active{ transform: scale(0.96); }
   .timer-fab.phase-ready{ background: var(--gold-vivid); color:#221a06; }
@@ -2441,7 +2441,7 @@
   .timer-ctrl-btn svg{ width:22px; height:22px; }
 
   @media (max-width: 640px){
-    .timer-fab{ bottom:18px; right:16px; width:50px; height:50px; }
+    .timer-fab{ bottom:22px; right:16px; width:46px; height:46px; }
     .timer-clock{ font-size:50px; }
   }
 
@@ -4424,6 +4424,46 @@ function mergeMissingDefaults(state){
   }catch(e){ console.error("Error completando campos nuevos de tecnica", e); }
   return state;
 }
+// ---------- AC-5: copia de seguridad propia de las imágenes del Muro ----------
+// Portada y foto de perfil se guardan además en una clave aparte de IndexedDB. Si por cualquier camino
+// (primera sincronización, cambio de cuenta, estado reemplazado) el Muro queda sin imagen sin que el
+// usuario la haya eliminado, se restaura desde esa copia. Eliminar con el botón borra también la copia.
+const MURO_BAK_KEY = "muro_backup_v1";
+const MURO_BAK_FIELDS = ["cover","coverType","coverAspect","avatar","avatarType"];
+let muroBak = null; // copia en memoria: {cover, coverType, coverAspect, avatar, avatarType}
+async function muroBakLoad(){ try{ muroBak = (await idbGet(MURO_BAK_KEY)) || {}; }catch(e){ muroBak = {}; } }
+function muroBakSync(){
+  // Llamado tras cada guardado real: refleja el Muro actual en la copia (solo si hay imagen)
+  if(!STATE || !STATE.muro || muroBak === null) return;
+  let changed = false;
+  [["cover","coverType","coverAspect"],["avatar","avatarType"]].forEach(function(group){
+    const k = group[0];
+    if(STATE.muro[k] && STATE.muro[k] !== muroBak[k]){
+      group.forEach(function(f){ muroBak[f] = STATE.muro[f] === undefined ? null : STATE.muro[f]; });
+      changed = true;
+    }
+  });
+  if(changed){ try{ idbSet(MURO_BAK_KEY, JSON.parse(JSON.stringify(muroBak))); }catch(e){} }
+}
+function muroBakClear(k){
+  // El usuario eliminó la imagen a propósito: se borra también la copia
+  if(muroBak === null) muroBak = {};
+  (k === "cover" ? ["cover","coverType","coverAspect"] : ["avatar","avatarType"]).forEach(function(f){ delete muroBak[f]; });
+  try{ idbSet(MURO_BAK_KEY, JSON.parse(JSON.stringify(muroBak))); }catch(e){}
+}
+function muroGuard(){
+  // Devuelve true si restauró algo
+  if(!STATE || !STATE.muro || !muroBak) return false;
+  let restored = false;
+  [["cover","coverType","coverAspect"],["avatar","avatarType"]].forEach(function(group){
+    const k = group[0];
+    if(!STATE.muro[k] && muroBak[k]){
+      group.forEach(function(f){ if(muroBak[f] !== undefined) STATE.muro[f] = muroBak[f]; });
+      restored = true;
+    }
+  });
+  return restored;
+}
 let _autoCommit = false; // true mientras el autoguardado al escribir confirma un campo (guardado silencioso)
 async function saveState(silent){
   if(_autoCommit && !silent) silent = true;
@@ -4449,6 +4489,7 @@ async function saveState(silent){
     return;
   }
   document.getElementById("lastUpdate").textContent = STATE.meta.lastUpdate;
+  muroBakSync();
   if(!silent){
     flashSaved();
     await idbSaveBackup(backupSnapshot); // copia rotativa: no depende de Drive ni de exportar a mano
@@ -4500,6 +4541,9 @@ async function switchAccountData(inId, outId){
     try{ incoming = await idbGet(accountBucketKey(inId || LOCAL_BUCKET_ID)); }catch(e){}
     if(!incoming) incoming = blankAccountData();
     ACCOUNT_DATA_KEYS.forEach(k=> STATE[k] = incoming[k]);
+    // AC-5: la copia de imágenes del Muro es de la cuenta saliente; no debe pasar a la entrante
+    muroBak = {}; try{ await idbDelete(MURO_BAK_KEY); }catch(e){}
+    muroBakSync();
     await idbSet(IDB_KEY, STATE);
   }catch(e){
     console.error("Error cambiando de cuenta", e);
@@ -4874,6 +4918,10 @@ function dEq(a, b){
 // b = base, l = local, r = remoto. Devuelve el valor fusionado (undefined = no existe).
 function dm3(b, l, r){
   if(dEq(l, r)) return l;
+  // AC-5: sin base de comparación, un valor vacío (null) nunca pisa un dato real del otro dispositivo
+  // (antes, la portada/foto de perfil vacías de un dispositivo nuevo ganaban y se subían a Drive)
+  if(b === undefined && l === null && r !== null && r !== undefined) return r;
+  if(b === undefined && r === null && l !== null && l !== undefined) return l;
   if(b !== undefined && dEq(l, b)) return r;   // acá no cambió: vale lo del otro dispositivo
   if(b !== undefined && dEq(r, b)) return l;   // el otro no cambió: vale lo de acá
   if(l === undefined) return r;                // borrado acá pero cambiado allá: se conserva (no se pierde nada)
@@ -4960,6 +5008,7 @@ function driveFixDefaults(){
   if(STATE.tracker === undefined) STATE.tracker = null;
   if(STATE.trackerVoz === undefined) STATE.trackerVoz = null;
   if(!STATE.timerPresets) STATE.timerPresets = [];
+  muroGuard(); // AC-5
 }
 function driveCanRenderNow(){
   const a = document.activeElement;
@@ -11648,6 +11697,7 @@ function renderMuro(){
       if(!confirm("¿Eliminar la foto de portada? Volverá al estado vacío.")) return;
       STATE.muro.cover = null;
       STATE.muro.coverAspect = null;
+      muroBakClear("cover");
       saveState();
       renderMuro();
     });
@@ -14704,8 +14754,12 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   setInterval(notifSnoozeTick, 5000);
   setTimeout(notifSnoozeTick, 1500);
   STATE = await loadState();
+  // AC-5: pedir al navegador que NO borre los datos del sitio (imágenes del Muro, registros) por falta de espacio
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if(!STATE.logs) STATE.logs = JSON.parse(JSON.stringify(EMPTY_LOGS));
   if(!STATE.muro) STATE.muro = {cover:null, avatar:null, coverAspect:null};
+  await muroBakLoad();
+  if(muroGuard()){ try{ await idbSet(IDB_KEY, STATE); }catch(e){} } else muroBakSync();
   if(STATE.tracker === undefined) STATE.tracker = null;
   if(STATE.trackerVoz === undefined) STATE.trackerVoz = null;
   if(!STATE.timerPresets) STATE.timerPresets = [];
