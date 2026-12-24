@@ -4746,12 +4746,12 @@ async function drivePollRemote(){
     let res = null;
     try{
       const remote = await driveDownloadFile(driveFileId);
-      res = await driveIncorporate(remote, false);
+      res = await driveIncorporate(remote);
       driveLastModified = mt;
-      if(res === "pulled") setDriveStatus("☁️ Sincronizado ✓ (cambios de otro dispositivo)", "ok");
+      if(res === "pulled") driveOkMsg(" (cambios de otro dispositivo)");
     } finally { driveSyncing = false; }
     // Había cambios locales que el otro dispositivo no tiene: se suben ya fusionados.
-    if(res === "needs-push" || res === "local-newer") scheduleDrivePush(300);
+    if(res === "needs-push") scheduleDrivePush(300);
   }catch(e){ console.error("Sondeo de Drive:", e); }
 }
 function startDrivePolling(){
@@ -4828,7 +4828,7 @@ function confirmDisconnectDrive(){
 
 async function driveFindFile(){
   const q = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false`);
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`, {
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime)&spaces=drive`, {
     headers: driveAuthHeaders()
   });
   if(!res.ok) throw new Error("No se pudo buscar el archivo en Drive (" + res.status + ")");
@@ -5034,42 +5034,151 @@ function driveRenderWhenSafe(){
   driveRenderPending = true;
   setTimeout(()=>{ if(driveRenderPending) driveRenderWhenSafe(); }, 2500);
 }
+// ---------- AQ-1: la sincronización no puede borrar datos ----------
+const DRIVE_BACKUP_FOLDER = "Bitácora respaldos";
+const DRIVE_BACKUP_EVERY = 3600000;   // como mínimo una copia por hora de uso
+const DRIVE_BACKUP_KEEP = 60;         // las más viejas van a la papelera de Drive
+const DRIVE_LOSS_LIMIT = 3;           // a partir de cuántos datos faltantes se pregunta
+function driveDevice(){
+  let id = "";
+  try{ id = localStorage.getItem("btc_disp") || ""; if(!id){ id = Math.random().toString(36).slice(2,6); localStorage.setItem("btc_disp", id); } }catch(e){}
+  const u = navigator.userAgent || "";
+  const so = /Android/.test(u) ? "Android" : /iPhone|iPad/.test(u) ? "iOS" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "Equipo";
+  return so + (id ? "-" + id : "");
+}
+function driveOkMsg(extra){
+  const s = STATE && STATE.meta && STATE.meta.savedBy;
+  let t = "☁️ Sincronizado ✓" + (extra || "");
+  if(s && s.ts) t += " · guardado " + new Date(s.ts).toLocaleString("es-AR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false}) + " en " + s.disp;
+  setDriveStatus(t, "ok");
+}
+function dFactory(){ return blankAccountData(); }
+function dIsFactory(st){
+  const f = dFactory();
+  return ["rutinaA","rutinaB","logs","muro","rutinasX"].every(k => dEq(st[k], f[k])) && !(st.habitos || []).length;
+}
+function dKeyed(a){
+  const ks = a.map(x => dIsObj(x) ? (x.id || x.date || x.nombre || x.name) : null);
+  return ks.every(k => typeof k === "string" && k) && new Set(ks).size === ks.length ? ks : null;
+}
+// Primera sincronización de un dispositivo (sin base): se UNEN las dos copias. Los datos de fábrica
+// nunca ganan; si el mismo dato cambió en los dos lados, gana Drive (lo local queda en copia de seguridad).
+function dFirst(f, l, r){
+  if(dEq(l, r)) return l;
+  if(l === undefined) return r;
+  if(r === undefined) return l;
+  if(f !== undefined && dEq(l, f)) return r;
+  if(l === null || l === "") return r;
+  if(r === null || r === "") return l;
+  if(f !== undefined && dEq(r, f)) return l;
+  if(dIsObj(l) && dIsObj(r)){
+    const out = {};
+    new Set([...dKeys(r), ...dKeys(l)]).forEach(k=>{ const v = dFirst(dIsObj(f) ? f[k] : undefined, l[k], r[k]); if(v !== undefined) out[k] = v; });
+    return out;
+  }
+  if(Array.isArray(l) && Array.isArray(r)){
+    const fa = Array.isArray(f) ? f : [];
+    const lk = dKeyed(l), rk = dKeyed(r);
+    if(lk && rk){
+      const fk = dKeyed(fa) || [];
+      const fm = new Map(fk.map((k,i)=>[k, fa[i]])), lm = new Map(lk.map((k,i)=>[k, l[i]]));
+      const out = [];
+      r.forEach((x,i)=>{ const k = rk[i]; out.push(lm.has(k) ? dFirst(fm.get(k), lm.get(k), x) : x); });
+      l.forEach((x,i)=>{ const k = lk[i]; if(rk.indexOf(k) === -1 && !(fm.has(k) && dEq(x, fm.get(k)))) out.push(x); });
+      return out;
+    }
+    if(l.length === r.length) return r.map((x,i)=> dFirst(fa[i], l[i], x));
+    return r;
+  }
+  return r;
+}
+function driveFirstMerge(remote){
+  const f = dFactory(), local = STATE, out = {};
+  new Set([...Object.keys(remote || {}), ...Object.keys(local || {})]).forEach(k=>{
+    if(k === "ui"){ if(local.ui !== undefined) out.ui = local.ui; return; }
+    if(k === "settings"){
+      const c = Object.assign({}, dSettingsShared(local.settings) || {}, dSettingsShared(remote.settings) || {});
+      if(local.settings && local.settings.cuenta !== undefined) c.cuenta = local.settings.cuenta;
+      out.settings = c; return;
+    }
+    const v = k === "meta" ? Object.assign({}, local.meta, remote.meta) : dFirst(f[k], local[k], remote[k]);
+    if(v !== undefined) out[k] = v;
+  });
+  return out;
+}
+// Cuántos datos de "ref" (lo que hay en Drive) faltarían en "st" (lo que se va a subir)
+function driveLoss(ref, st){
+  if(!ref) return 0;
+  const lists = o => {
+    const lg = (o && o.logs) || {}, ac = lg.autocontrol;
+    const acArr = Array.isArray(ac) ? ac : dIsObj(ac) ? [].concat(...Object.values(ac).filter(Array.isArray)) : [];
+    return [lg.daily || [], lg.weekly || [], acArr, (o && o.habitos) || [], (o && o.desafios) || [],
+            (o && o.rutinaA && o.rutinaA.exercises) || [], (o && o.rutinaB && o.rutinaB.exercises) || [],
+            Object.keys((o && o.rutinasX && o.rutinasX.items) || {}), (o && o.timerPresets) || []];
+  };
+  const a = lists(ref), b = lists(st);
+  return a.reduce((n, arr, i)=> n + Math.max(0, arr.length - b[i].length), 0);
+}
+async function driveBackupFolderId(){
+  const q = encodeURIComponent(`name='${DRIVE_BACKUP_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  let res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`, { headers: driveAuthHeaders() });
+  if(!res.ok) throw new Error("respaldo: buscar carpeta " + res.status);
+  const d = await res.json();
+  if(d.files && d.files.length) return d.files[0].id;
+  res = await fetch("https://www.googleapis.com/drive/v3/files?fields=id", { method:"POST", headers:{ ...driveAuthHeaders(), "Content-Type":"application/json" },
+    body: JSON.stringify({ name: DRIVE_BACKUP_FOLDER, mimeType: "application/vnd.google-apps.folder" }) });
+  if(!res.ok) throw new Error("respaldo: crear carpeta " + res.status);
+  return (await res.json()).id;
+}
+// Copia el archivo de Drive TAL COMO ESTÁ antes de pisarlo
+async function driveBackupRemote(fileId, force){
+  let last = 0; try{ last = +localStorage.getItem("btc_lastDriveBak") || 0; }catch(e){}
+  if(!force && Date.now() - last < DRIVE_BACKUP_EVERY) return;
+  const folder = await driveBackupFolderId();
+  const d = new Date(), p = n => String(n).padStart(2,"0");
+  const name = `respaldo_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}m_${driveDevice()}.json`;
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}/copy?fields=id`, { method:"POST",
+    headers:{ ...driveAuthHeaders(), "Content-Type":"application/json" }, body: JSON.stringify({ name, parents:[folder] }) });
+  if(!res.ok) throw new Error("respaldo: copiar " + res.status);
+  try{ localStorage.setItem("btc_lastDriveBak", String(Date.now())); }catch(e){}
+  try{
+    const q = encodeURIComponent(`'${folder}' in parents and trashed=false`);
+    const l = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime%20desc&pageSize=100&fields=files(id)`, { headers: driveAuthHeaders() })).json();
+    for(const f of (l.files || []).slice(DRIVE_BACKUP_KEEP)){
+      await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, { method:"PATCH", headers:{ ...driveAuthHeaders(), "Content-Type":"application/json" }, body: JSON.stringify({ trashed:true }) });
+    }
+  }catch(e){ console.error("Limpieza de respaldos:", e); }
+}
+// Única puerta de salida hacia Drive. ref = contenido actual de Drive (o la última base si no cambió)
+async function driveSafeUpload(ref){
+  ref = ref || driveBase;
+  const n = driveLoss(ref, STATE);
+  if(n >= DRIVE_LOSS_LIMIT){
+    const borrar = document.visibilityState === "visible" && confirm(
+      `ATENCIÓN: esta subida borraría ${n} datos que hoy están en Google Drive.\n\nAceptar = borrarlos también en Drive.\nCancelar = conservarlos (recomendado).`);
+    if(!borrar){
+      idbSaveBackup(STATE);
+      STATE = driveFirstMerge(ref);
+      driveFixDefaults();
+      await idbSet(IDB_KEY, STATE);
+      driveRenderWhenSafe();
+    }
+  }
+  try{ await driveBackupRemote(driveFileId, n >= DRIVE_LOSS_LIMIT); }
+  catch(e){ console.error(e); if(n >= DRIVE_LOSS_LIMIT) throw e; } // sin respaldo no se sube nada que borre datos
+  STATE.meta.savedBy = { disp: driveDevice(), ts: Date.now() };
+  await driveUpdateFile(driveFileId, STATE);
+  await driveSaveBase(STATE);
+  try{ await idbSet(IDB_KEY, STATE); }catch(e){}
+}
+
 // Incorpora lo que hay en Drive a este dispositivo. Devuelve:
 //  "pulled"      → se trajeron cambios del otro dispositivo (nada nuevo que subir)
 //  "same"        → ya estaba todo igual
 //  "needs-push"  → se fusionó y hay cambios de acá que Drive todavía no tiene
-//  "local-newer" → (sin base) lo de acá es más nuevo: subir lo local
-//  "kept-local"  → el usuario eligió conservar lo local
-async function driveIncorporate(remote, askIfNewer){
-  const remoteTs = (remote && remote.meta && remote.meta.lastUpdateTs) || 0;
-  const localTs = (STATE && STATE.meta && STATE.meta.lastUpdateTs) || 0;
-  if(!driveBase){
-    // Primera sincronización de este dispositivo con la versión nueva: no hay base para fusionar,
-    // se usa la regla de siempre (gana lo más reciente, con aviso y copia de seguridad de lo local).
-    if(remoteTs > localTs){
-      const remoteWhen = (remote.meta && remote.meta.lastUpdate) || "desconocida";
-      const proceed = !askIfNewer || confirm(
-        `Hay una versión más reciente en Google Drive (última edición: ${remoteWhen}).\n\n¿Reemplazar los datos de este dispositivo con esa versión?`
-      );
-      if(!proceed) return "kept-local";
-      const keepUi = STATE && STATE.ui, keepSettings = STATE && STATE.settings;
-      if(STATE) idbSaveBackup(STATE);
-      STATE = remote;
-      if(keepUi) STATE.ui = keepUi;
-      if(keepSettings){
-        // R-2: se adoptan los ajustes del otro dispositivo, pero se conserva la cuenta/sesión de este
-        if(dIsObj(remote.settings)){ STATE.settings = Object.assign({}, dSettingsShared(remote.settings)); if(keepSettings.cuenta !== undefined) STATE.settings.cuenta = keepSettings.cuenta; }
-        else STATE.settings = keepSettings;
-      }
-      driveFixDefaults();
-      await idbSet(IDB_KEY, STATE);
-      await driveSaveBase(STATE);
-      driveRenderWhenSafe();
-      return "pulled";
-    }
-    return "local-newer";
-  }
-  const merged = driveReconcile(remote);   // síncrono: no hay esperas entre calcular y aplicar
+async function driveIncorporate(remote){
+  if(!dIsObj(remote) || !remote.meta || !remote.rutinaA) throw new Error("El archivo de Drive no se pudo leer como bitácora: no se sube nada");
+  const merged = driveBase ? driveReconcile(remote) : driveFirstMerge(remote);   // síncrono
   const changedLocal = !dEq(dStripDevice(merged), dStripDevice(STATE));
   const needsPush = !dEq(dStripDevice(merged), dStripDevice(remote));
   if(changedLocal){
@@ -5123,25 +5232,26 @@ async function pushToDrive(){
   try{
     if(!driveFileId) driveFileId = await driveFindFile();
     if(!driveFileId){
+      if(dIsFactory(STATE)) return "skip"; // nunca subir datos de fábrica
       driveFileId = await driveCreateFile(STATE);
       await driveSaveBase(STATE);
     } else {
       const mt = await driveGetModified(driveFileId);
-      let upload = true;
+      let upload = true, ref = null;
       if(mt && mt !== driveLastModified){
         // Otro dispositivo guardó algo desde la última vez: se fusiona ANTES de subir para no pisarlo.
         const remote = await driveDownloadFile(driveFileId);
-        const res = await driveIncorporate(remote, false);
-        if(res === "pulled" || res === "same" || res === "kept-local") upload = (res === "kept-local");
+        ref = remote;
+        const res = await driveIncorporate(remote);
+        upload = (res === "needs-push");
       }
       if(upload){
-        await driveUpdateFile(driveFileId, STATE);
-        await driveSaveBase(STATE);
+        await driveSafeUpload(ref);
       } else if(mt){
         driveLastModified = mt;
       }
     }
-    setDriveStatus("☁️ Sincronizado ✓", "ok");
+    driveOkMsg();
     return "ok";
   } finally {
     driveSyncing = false;
@@ -5157,6 +5267,7 @@ async function syncPullAndMerge(askIfNewer){
     if(!driveFileId) driveFileId = await driveFindFile();
     if(!driveFileId){
       // Todavía no existe copia en Drive: la creamos con lo que tenemos localmente.
+      if(dIsFactory(STATE)){ setDriveStatus("☁️ Conectado · sin datos para subir", "ok"); return; }
       driveFileId = await driveCreateFile(STATE);
       await driveSaveBase(STATE);
       setDriveStatus("☁️ Sincronizado ✓", "ok");
@@ -5164,14 +5275,13 @@ async function syncPullAndMerge(askIfNewer){
     }
     const mt = await driveGetModified(driveFileId);
     const remote = await driveDownloadFile(driveFileId);
-    const res = await driveIncorporate(remote, askIfNewer);
+    const res = await driveIncorporate(remote);
     if(mt) driveLastModified = mt;
-    if(res === "local-newer" || res === "needs-push"){
+    if(res === "needs-push"){
       // Lo de acá (ya fusionado con lo del otro dispositivo) es más nuevo: se sube para alinear todo.
-      await driveUpdateFile(driveFileId, STATE);
-      await driveSaveBase(STATE);
+      await driveSafeUpload(remote);
     }
-    setDriveStatus(res === "pulled" ? "☁️ Sincronizado ✓ (traído de Drive)" : "☁️ Sincronizado ✓", "ok");
+    driveOkMsg(res === "pulled" ? " (traído de Drive)" : "");
   } catch(e){
     console.error(e);
     setDriveStatus("☁️ Error al sincronizar", "err");
